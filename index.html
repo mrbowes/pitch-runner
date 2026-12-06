@@ -27,8 +27,9 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p>Sing the note to clear each obstacle.<br>Higher than the root: jump. Lower: duck.</p>
 <p>Voice</p><div class="row" id="vc"><button data-v="low">Low</button><button data-v="mid">Mid</button><button data-v="high">High</button></div>
 <p>Difficulty</p><div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
+<p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div>
 <button class="go" id="go">Start</button>
-<p id="err"></p><p>Headphones work best.</p>
+<p id="err"></p><p>Headphones work best, so the music stays out of your mic.</p>
 </div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><div class="row"><button class="go" id="mb"></button><button id="mm">Settings</button></div></div>
 </div>
@@ -39,7 +40,7 @@ const SC={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
 const CENTER={low:52,mid:57,high:64};
 const DIFF={easy:{max:3,n:3,sp:2.4},medium:{max:5,n:4,sp:2.1},hard:{max:7,n:6,sp:1.8}};
 const SPD=60,RX=60,GY=140,TOL=.5;
-const S={voice:'mid',diff:'medium',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null};
+const S={voice:'mid',diff:'medium',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on'};
 let ac,an,buf;
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
@@ -69,6 +70,48 @@ function detect(b,sr){
     const a=c[l-1],m=c[l],d=c[l+1],sh=(a-d)/(2*(a-2*m+d)||1);return sr/(l+sh)}
   return 0;
 }
+/* backing track: always built from the level's key and mode */
+const PROG={major:[0,4,5,3],minor:[0,5,2,6]},BPM=96,STEP=60/BPM/4;
+const MU={out:null,timer:null,next:0,i:0};
+function degSemis(mode,d){return SC[mode][d%7]+12*Math.floor(d/7)}
+function note(m,t,d,type,v,lp){
+  const o=ac.createOscillator(),g=ac.createGain(),f=ac.createBiquadFilter();
+  o.type=type;o.frequency.value=fq(m);f.type='lowpass';f.frequency.value=lp;
+  g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+d);
+  o.connect(f).connect(g).connect(MU.out);o.start(t);o.stop(t+d+.05);
+}
+function hit(t,kind){
+  if(kind==='kick'){const o=ac.createOscillator(),g=ac.createGain();o.frequency.setValueAtTime(140,t);o.frequency.exponentialRampToValueAtTime(40,t+.12);
+    g.gain.setValueAtTime(.5,t);g.gain.exponentialRampToValueAtTime(.001,t+.18);o.connect(g).connect(MU.out);o.start(t);o.stop(t+.2);return}
+  const n=ac.createBuffer(1,ac.sampleRate*.12,ac.sampleRate),d=n.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=n;f.type='highpass';f.frequency.value=kind==='snare'?1500:7000;
+  g.gain.setValueAtTime(kind==='snare'?.22:.07,t);g.gain.exponentialRampToValueAtTime(.001,t+(kind==='snare'?.12:.04));
+  s.connect(f).connect(g).connect(MU.out);s.start(t);
+}
+function sched(){
+  const L=S.lv;if(!L||!MU.out)return;
+  while(MU.next<ac.currentTime+.15){
+    const t=MU.next,st=MU.i%16,bar=Math.floor(MU.i/16)%4,d=PROG[L.mode][bar];
+    const tri=[0,2,4].map(k=>L.root+degSemis(L.mode,d+k));
+    if(st===0){tri.forEach((m,k)=>note(m,t,STEP*15,'sawtooth',.035,700+k*0))}
+    if(st%4===0||st===10)note(L.root-12+degSemis(L.mode,d)%12,t,STEP*3,'triangle',.28,500);
+    if(st%2===0){const a=[0,1,2,1,2,1,2,1][(st/2)%8];note(tri[a]+12,t,STEP*1.6,'square',.05,1800)}
+    if(st===0||st===8)hit(t,'kick');
+    if(st===4||st===12)hit(t,'snare');
+    if(st%2===1)hit(t,'hat');
+    MU.next+=STEP;MU.i++;
+  }
+}
+function startMusic(){
+  if(!ac||S.music!=='on'||MU.out)return;
+  MU.out=ac.createGain();MU.out.gain.value=.55;MU.out.connect(ac.destination);
+  MU.next=ac.currentTime+.05;MU.i=0;sched();MU.timer=setInterval(sched,25);
+}
+function stopMusic(){
+  if(!MU.out)return;
+  clearInterval(MU.timer);const o=MU.out;MU.out=null;
+  o.gain.setTargetAtTime(0,ac.currentTime,.08);setTimeout(()=>o.disconnect(),600);
+}
 /* level */
 function build(){
   const D=DIFF[S.diff],L=S.level,max=Math.min(7,D.max+Math.floor((L-1)/2));
@@ -86,6 +129,7 @@ function build(){
   S.lv={pc,mode,root,bs,end:3+(n-1)*sp+2};
 }
 function begin(keep){
+  stopMusic();
   if(!keep)build();
   S.lv.bs.forEach(b=>b.cleared=false);
   Object.assign(S,{state:'root',ps:performance.now()/1000,tRun:0,scroll:0,hold:0,jy:0,cn:4,fail:null});
@@ -94,14 +138,14 @@ function begin(keep){
 }
 function showMsg(t,s,b){$('mt').textContent=t;$('ms').textContent=s;$('mb').textContent=b;$('msg').classList.remove('hide')}
 function fail(b){
-  S.state='fail';S.fail=b;
+  stopMusic();S.state='fail';S.fail=b;
   tone(220,.25,'sawtooth',.2);setTimeout(()=>tone(165,.4,'sawtooth',.2),200);
   const tgt=S.lv.root+b.semis;
   showMsg('Bummer, try again?','That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(tgt)+' in '+keyName(),'Try again');
 }
 function keyName(){return NAMES[S.key.pc]+' '+S.key.mode}
 function clearLevel(){
-  S.state='clear';[523,659,784,1047].forEach((f,i)=>setTimeout(()=>tone(f,.18,'square',.12),i*120));
+  stopMusic();S.state='clear';{const r=S.lv.root+12,th=S.lv.mode==='major'?4:3;[0,th,7,12].forEach((k,i)=>setTimeout(()=>tone(fq(r+k),.18,'square',.12),i*120))}
   showMsg('Level '+S.level+' clear!','Next up: more barriers and wider intervals.','Next level');
 }
 /* sim */
@@ -127,7 +171,7 @@ function run(t,dt){
     if(nb.t-S.tRun<1.6){
       const ok=S.m!=null&&Math.abs(S.m-(L.root+nb.semis))<=TOL;
       S.hold=ok?S.hold+dt:Math.max(0,S.hold-dt*(S.m==null?1:3));
-      if(S.hold>=.25){nb.cleared=true;S.hold=0;tone(880,.12,'square',.1)}
+      if(S.hold>=.25){nb.cleared=true;S.hold=0;tone(fq(L.root+24),.12,'square',.1)}
     }
   }else if(S.tRun>L.end)clearLevel();
 }
@@ -140,8 +184,8 @@ function loop(ts){
   else if(S.state==='melody'){const n=S.lv.bs.length,i=Math.floor(el/.6);if(i!==S.mi&&i<n){S.mi=i;tone(fq(S.lv.root+S.lv.bs[i].semis),.5,'triangle',.3)}if(el>=n*.6+.4){S.state='count';S.ps=t}}
   else if(S.state==='count'){
     const n=3-Math.floor(el/.8);
-    if(n!==S.cn){S.cn=n;if(n>=1)tone(440,.15,'square',.12)}
-    if(n<1){S.state='run';S.ps=t;tone(880,.3,'square',.15)}
+    if(n!==S.cn){S.cn=n;if(n>=1)tone(fq(S.lv.root+12),.15,'square',.12)}
+    if(n<1){S.state='run';S.ps=t;tone(fq(S.lv.root+24),.3,'square',.15);startMusic()}
   }else if(S.state==='run')run(t,dt);
   pose(t,dt);draw(t);requestAnimationFrame(loop);
 }
@@ -223,7 +267,7 @@ function sel(id,attr,key){
     const upd=()=>g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset[attr]===S[key]));
     b.onclick=()=>{S[key]=b.dataset[attr];upd()};upd()});
 }
-sel('vc','v','voice');sel('df','d','diff');
+sel('vc','v','voice');sel('df','d','diff');sel('mu','m','music');
 $('go').onclick=async()=>{
   $('err').textContent='';
   try{await initAudio();if(ac.state==='suspended')await ac.resume()}
@@ -231,6 +275,6 @@ $('go').onclick=async()=>{
   S.level=1;S.key=null;begin(false);
 };
 $('mb').onclick=()=>{if(S.state==='fail')begin(true);else{S.level++;begin(false)}};
-$('mm').onclick=()=>{$('msg').classList.add('hide');$('menu').classList.remove('hide');S.state='menu'};
+$('mm').onclick=()=>{stopMusic();$('msg').classList.add('hide');$('menu').classList.remove('hide');S.state='menu'};
 requestAnimationFrame(loop);
 </script></body></html>
