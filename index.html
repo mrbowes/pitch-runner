@@ -50,7 +50,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><button id="lbb">Leaderboard</button></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.5</div><p>Headphones work best, so the music stays out of your mic.</p>
+<p id="err"></p><div id="ver">v0.6</div><p>Headphones work best, so the music stays out of your mic.</p>
 </div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
 <div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>
@@ -660,11 +660,11 @@ if(cfg&&cfg.apiKey){try{
   const uid=async()=>auth.currentUser?auth.currentUser.uid:(await signInAnonymously(auth)).user.uid;
   window.LB={ok:true,
     async submit(board,name,score,level){
-      const id=await uid(),ref=doc(db,'boards',board,'scores',id),cur=await getDoc(ref);
+      const u=await uid(),col=['boards',board,'scores'],old=await getDoc(doc(db,...col,u)),legacy=old.exists()&&String(old.data().name).toLowerCase()===name.toLowerCase(),ref=doc(db,...col,legacy?u:u+'_'+name.toLowerCase()),cur=legacy?old:await getDoc(ref);
       if(cur.exists()&&cur.data().score>=score)return 'skip';
       await setDoc(ref,{name,score,level,board,ts:serverTimestamp()});return 'ok'},
     async top(board){
       const q=query(collection(db,'boards',board,'scores'),orderBy('score','desc'),limit(10));
-      return (await getDocs(q)).docs.map(d=>({name:d.data().name,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&d.id===auth.currentUser.uid}))}};
+      return (await getDocs(q)).docs.map(d=>({name:d.data().name,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&(d.id===auth.currentUser.uid||d.id.startsWith(auth.currentUser.uid+'_'))}))}};
 }catch(e){console.warn('Leaderboard unavailable',e)}}
 </script></body></html>

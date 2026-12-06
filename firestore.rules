@@ -14,8 +14,11 @@ service cloud.firestore {
       };
     }
 
-    match /boards/{board}/scores/{uid} {
+    match /boards/{board}/scores/{docId} {
       function incoming() { return request.resource.data; }
+
+      // One doc per anonymous user per player name (so family members can share a device).
+      function mine() { return docId == request.auth.uid || docId == request.auth.uid + '_' + incoming().name.lower(); }
 
       function shapeOk() {
         return incoming().keys().hasOnly(['name', 'score', 'level', 'board', 'ts'])
@@ -35,11 +38,11 @@ service cloud.firestore {
       allow get: if true;
       allow list: if request.query.limit <= 25;
 
-      // One entry per anonymous user per board.
-      allow create: if request.auth != null && request.auth.uid == uid && shapeOk();
+      // One entry per anonymous user and player name, per board.
+      allow create: if request.auth != null && mine() && shapeOk();
 
       // Scores only go up, levels never go down, and at most one write per 15 seconds.
-      allow update: if request.auth != null && request.auth.uid == uid && shapeOk()
+      allow update: if request.auth != null && mine() && shapeOk()
         && incoming().score > resource.data.score
         && incoming().level >= resource.data.level
         && request.time >= resource.data.ts + duration.value(15, 's');
