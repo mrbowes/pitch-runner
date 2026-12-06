@@ -50,7 +50,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Bloody</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.8</div><p>Headphones work best, so the music stays out of your mic.</p>
+<p id="err"></p><div id="ver">v0.9</div><p>Headphones work best, so the music stays out of your mic.</p>
 </div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
 <div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>
@@ -198,7 +198,8 @@ function clearLevel(){
 /* scoring */
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const bestKey=b=>'pr.best.'+b+'.'+playerName().toLowerCase();
-const best=b=>{try{return JSON.parse(lsGet(bestKey(b)))||{score:0,level:0}}catch(e){return{score:0,level:0}}};
+const mine={};
+const best=b=>{let l;try{l=JSON.parse(lsGet(bestKey(b)))||{score:0,level:0}}catch(e){l={score:0,level:0}}const o=mine[b+'.'+playerName().toLowerCase()];return o&&o.score>l.score?o:l};
 const bid=()=>S.diff+'-'+(S.lv&&S.lv.mel?'music':'solo');
 const menuBid=()=>S.diff+'-'+(S.music==='on'?'music':'solo');
 const sync=()=>{S.score=S.base+S.lvScore};
@@ -210,10 +211,14 @@ function award(b,frac){
 const playerName=()=>($('nm').value.replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,12))||'Player';
 const lead={};
 function updBest(){
-  const id=menuBid(),b=best(id),L=lead[id],show=()=>{const l=lead[id];$('bs').textContent='Your best: '+b.score+(window.LB&&LB.ok?' - High score: '+(l&&l.row?l.row.score+' ('+l.row.name+')':'none yet'):'')};
-  show();
-  if(window.LB&&LB.ok&&(!L||Date.now()-L.t>30000)){lead[id]={t:Date.now(),row:L&&L.row};LB.top(id).then(r=>{lead[id]={t:Date.now(),row:r[0]||null};if(menuBid()===id)updBest()}).catch(()=>{})}
+  const id=menuBid(),nk=id+'.'+playerName().toLowerCase(),ok=window.LB&&LB.ok,b=best(id),l=lead[id],now=Date.now();
+  $('bs').textContent='Your best: '+b.score+(ok?' - High score: '+(l&&l.row?l.row.score+' ('+l.row.name+')':'none yet'):'');
+  if(!ok)return;
+  if(!l||now-l.t>30000){lead[id]={t:now,row:l&&l.row};LB.top(id).then(r=>{lead[id]={t:Date.now(),row:r[0]||null};if(menuBid()===id)updBest()}).catch(()=>{})}
+  const m=mine[nk];
+  if(!m||now-m.t>30000){mine[nk]={t:now,score:m?m.score:0,level:m?m.level:0};const nm=playerName();LB.mine(id,nm).then(r=>{mine[nk]={t:Date.now(),score:r.score,level:r.level};if(menuBid()===id&&playerName().toLowerCase()===nm.toLowerCase())updBest()}).catch(()=>{})}
 }
+
 async function postScore(id){
   const el=$('mx');if(!window.LB||!LB.ok){el.textContent='';return}
   el.textContent='Posting to the leaderboard...';
@@ -636,7 +641,7 @@ function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRow
   pvDraw()}
 const vr=()=>{$('vr').textContent=S.voice[0].toUpperCase()+S.voice.slice(1)+' range '+VOICES[S.voice].r};
 sel('vc','v','voice');vr();$('vc').addEventListener('click',vr);
-addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;S.music=S.music==='on'?'off':'on';updBest();
+addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';updBest();
   document.querySelectorAll('#mu button').forEach(x=>x.classList.toggle('on',x.dataset.m===S.music));
   if(S.music==='off')stopMusic();else if(S.state==='run'&&S.ph==='cruise')startMusic(true)});
 sel('df','d','diff');sel('mu','m','music');sel('bl','b','bloody');
@@ -662,7 +667,7 @@ window.LB={ok:false};
 const cfg=window.FIREBASE_CONFIG;
 if(cfg&&cfg.apiKey){try{
   const B='https://www.gstatic.com/firebasejs/10.12.2/';
-  const [{initializeApp},{getAuth,signInAnonymously},{getFirestore,doc,getDoc,setDoc,serverTimestamp,collection,query,orderBy,limit,getDocs}]=
+  const [{initializeApp},{getAuth,signInAnonymously},{getFirestore,doc,getDoc,setDoc,serverTimestamp,collection,query,orderBy,limit,getDocs,where}]=
     await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
   const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
   const uid=async()=>auth.currentUser?auth.currentUser.uid:(await signInAnonymously(auth)).user.uid;
@@ -671,6 +676,8 @@ if(cfg&&cfg.apiKey){try{
       const u=await uid(),col=['boards',board,'scores'],old=await getDoc(doc(db,...col,u)),legacy=old.exists()&&String(old.data().name).toLowerCase()===name.toLowerCase(),ref=doc(db,...col,legacy?u:u+'_'+name.toLowerCase()),cur=legacy?old:await getDoc(ref);
       if(cur.exists()&&cur.data().score>=score)return 'skip';
       await setDoc(ref,{name,score,level,board,ch,ts:serverTimestamp()});return 'ok'},
+    async mine(board,name){
+      const r=await getDocs(query(collection(db,'boards',board,'scores'),where('name','==',name),limit(25)));let b={score:0,level:0};r.docs.forEach(d=>{if(d.data().score>b.score)b={score:d.data().score,level:d.data().level}});return b},
     async top(board){
       const q=query(collection(db,'boards',board,'scores'),orderBy('score','desc'),limit(10));
       return (await getDocs(q)).docs.map(d=>({name:d.data().name,ch:d.data().ch,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&(d.id===auth.currentUser.uid||d.id.startsWith(auth.currentUser.uid+'_'))}))}};
