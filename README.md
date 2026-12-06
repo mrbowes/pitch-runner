@@ -43,6 +43,16 @@ Turn **Bloody** on in the settings and a miss makes the runner explode into a sh
 
 Each barrier is one note, a scale step away from the root. Obstacles on the ground are above the root and overhead ones are below it. Sing the note and hold it to clear the barrier. Easy mode previews the level's notes up front.
 
+## Install it as an app
+
+The game is a progressive web app, so it installs from the browser and works offline after the first visit:
+
+- **iPhone or iPad (Safari):** Share, then **Add to Home Screen**.
+- **Android (Chrome):** Menu, then **Install app** or **Add to Home screen**.
+- **Desktop Chrome or Edge:** Click the install icon in the address bar.
+
+Turn the phone sideways for the best view. The service worker (`sw.js`) shows the cached copy when you are offline and refreshes it on your next online visit. If you change the core files and want every device to drop its old copy right away, bump the `V` version string at the top of `sw.js`. The online leaderboard still needs a connection.
+
 ## Online leaderboard (optional)
 
 The page works fine without it, and shows only your local best. To turn on a shared leaderboard with Firebase's free Firestore database:
