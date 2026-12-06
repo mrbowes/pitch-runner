@@ -66,12 +66,20 @@ const fq=m=>440*2**((m-69)/12);
 const nn=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
 const ord=k=>{const n=Math.abs(k)+1;return n===8?'8ve':n+(n===2?'nd':n===3?'rd':'th')};
 /* audio */
+let an0,mg,buf0,lvlPre=.003,lvlPost=0;
+function micAgc(){
+  an0.getFloatTimeDomainData(buf0);let r=0;for(let i=0;i<1024;i++)r+=buf0[i]*buf0[i];r=Math.sqrt(r/1024);
+  if(r>.0015)lvlPre=Math.max(r,lvlPre);lvlPre=Math.max(.003,lvlPre*.995);
+  mg.gain.setTargetAtTime(Math.min(25,Math.max(1,.15/lvlPre)),ac.currentTime,.2);
+  lvlPost=r*mg.gain.value;
+}
 async function initAudio(){
   if(ac)return;
   ac=new(window.AudioContext||window.webkitAudioContext)();
   try{
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    const src=ac.createMediaStreamSource(st);an=ac.createAnalyser();an.fftSize=2048;src.connect(an);buf=new Float32Array(2048);
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+    const src=ac.createMediaStreamSource(st);an0=ac.createAnalyser();an0.fftSize=2048;src.connect(an0);
+    mg=ac.createGain();src.connect(mg);an=ac.createAnalyser();an.fftSize=2048;mg.connect(an);buf=new Float32Array(2048);buf0=new Float32Array(2048);
   }catch(e){ac.close();ac=null;throw e}
 }
 function tone(f,d,type,v){
@@ -81,10 +89,10 @@ function tone(f,d,type,v){
   o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
 }
 function detect(b,sr){
-  let r=0;for(let i=0;i<1024;i++)r+=b[i]*b[i];if(Math.sqrt(r/1024)<.012)return 0;
+  let r=0;for(let i=0;i<1024;i++)r+=b[i]*b[i];if(Math.sqrt(r/1024)<Math.max(.012,.25*lvlPre*mg.gain.value))return 0;
   const lo=Math.floor(sr/1150),hi=Math.floor(sr/65),c=new Float32Array(hi+2);let g=0;
   for(let l=lo;l<=hi;l++){let s=0,e=0;for(let i=0;i<1024;i++){s+=b[i]*b[i+l];e+=b[i+l]*b[i+l]}c[l]=s/Math.sqrt(r*e+1e-9);if(c[l]>g)g=c[l]}
-  if(g<.85)return 0;
+  if(g<.8)return 0;
   for(let l=lo+1;l<hi;l++)if(c[l]>=.93*g&&c[l]>c[l-1]&&c[l]>=c[l+1]){
     const a=c[l-1],m=c[l],d=c[l+1],sh=(a-d)/(2*(a-2*m+d)||1);return sr/(l+sh)}
   return 0;
@@ -268,6 +276,7 @@ function run(t,dt){if(S.lv.mel)return runMel(t,dt);
 function loop(ts){
   const t=ts/1000,dt=Math.min(.05,t-(S.last||t));S.last=t;
   S.m=null;
+  if(an)micAgc();
   if(an&&S.state!=='root'&&S.state!=='melody'&&!(S.state==='run'&&S.ph==='listen')){an.getFloatTimeDomainData(buf);const f=detect(buf,ac.sampleRate);if(f>0){S.m=69+12*Math.log2(f/440);S.mv=S.m;S.lastV=t}}
   const el=t-(S.ps||t);
   if(S.state==='root'&&el>=2){S.state=S.diff==='easy'&&!S.lv.mel?'melody':'count';S.ps=t;S.mi=-1}
@@ -540,6 +549,7 @@ function draw(t){
   }
   txt('LOW',20,196,8,'#8a7bb0');txt('ROOT',160,196,8,'#ff2e97','center');txt('HIGH',300,196,8,'#8a7bb0','right');
   {const ts=tgtSem();if(S.diff==='easy'&&ts!=null&&!(L.mel&&S.ph==='listen'))txt(nn(L.root+ts),160,162,8,'#ffd319','center')}
+  if(an){const h=Math.round(Math.min(1,lvlPost*6)*18);R(4,166,6,18,'#241a4a');R(4,184-h,6,h,'#00e5ff')}
   X.restore();
 }
 /* ui */
