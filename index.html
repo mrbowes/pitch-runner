@@ -22,6 +22,7 @@ canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 .ov{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:#050a14e6;text-align:center;padding:10px;font-size:clamp(7px,1.5vw,12px);line-height:1.7}
 .ov p{margin:0}
 h1{font-size:clamp(14px,4.2vw,38px);margin:0;color:var(--cyan);text-shadow:3px 3px 0 var(--pink)}
+#chr{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}#pv{width:48px;height:60px;image-rendering:pixelated;background:#12263a;border:3px solid var(--cyan)}.cp{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px}.cp input{width:34px;height:28px;padding:0;border:2px solid var(--cyan);background:none}
 .row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
 button{font:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:8px 10px;cursor:pointer}
 button.on{background:var(--cyan);color:#12062b}
@@ -42,6 +43,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <h1>PITCH RUNNER</h1>
 <p>Sing the note to clear each obstacle.<br>Higher than the root: jump. Lower: duck.</p>
 <p>Voice</p><div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><p id="vr"></p>
+<p>Character</p><div id="chr"><canvas id="pv" width="12" height="15"></canvas><div class="row" id="gd"><button data-g="m">Male</button><button data-g="f">Female</button></div><div class="row" id="cps"></div></div>
 <p>Difficulty</p><div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Bloody</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <div class="row"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><button id="lbb">Leaderboard</button></div>
@@ -292,8 +294,15 @@ function loop(ts){
 const R=(x,y,w,h,c)=>{X.fillStyle=c;X.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
 const SKY=[];for(let x=0,i=0;x<640;i++){const w=14+(i*7)%13,h=40+(i*17)%62;SKY.push({x,w,h,i});x+=w+2}
 const PAL={h:'#ffb347',s:'#ffc9a0',b:'#4a5d7a',p:'#1e2a40',w:'#3df2e0'};
+const CH_DEF={g:'m',h:'#ffb347',s:'#ffc9a0',b:'#4a5d7a',p:'#1e2a40',w:'#3df2e0'};
+let CH=Object.assign({},CH_DEF);try{Object.assign(CH,JSON.parse(localStorage.getItem('pr.ch')||'{}'))}catch(e){}
+const okc=v=>/^#[0-9a-f]{6}$/i.test(v);
+function applyCH(){for(const k of 'hsbpw')if(!okc(CH[k]))CH[k]=CH_DEF[k];if(CH.g!=='f')CH.g='m';Object.assign(PAL,{h:CH.h,s:CH.s,b:CH.b,p:CH.p,w:CH.w});try{localStorage.setItem('pr.ch',JSON.stringify(CH))}catch(e){}}
+applyCH();
 const CARS=Array.from({length:6},(_,i)=>({x:i*63,y:14+i*14,v:(14+(i*13)%28)*(i%2?-1:1)}));
 const TOP=['..hhhh....','.hhhhhh...','.hssssh...','.hssssh...','..ssss....','..bbbb....','.bbbbbb...','sbbbbbbs..','s.bbbb.s..','..bbbb....','..pppp....'];
+const TOPF=['..hhhh....','.hhhhhh...','.hssssh...','hhssssh...','h.ssss.h..','h.bbbb.h..','hbbbbbbh..','sbbbbbbs..','s.bbbb.s..','..bbbb....','.pppppp...'];
+const topRows=()=>CH.g==='f'?TOPF:TOP;
 const LEGA=['..p..p....','..p..p....','.ww..ww...'],LEGB=['...pp.....','...pp.....','..wwww....'];
 function spr(rows,x,y){rows.forEach((r,j)=>{for(let i=0;i<r.length;i++){const c=PAL[r[i]];if(c)R(x+i,y+j,1,1,c)}})}
 function txt(s,x,y,sz,col,al){X.font=sz+"px 'Press Start 2P',monospace";X.textAlign=al||'left';X.fillStyle=col;X.fillText(s,x,y)}
@@ -450,7 +459,7 @@ function splatSound(){
 function goreClear(){G.p=[];G.dr=[];G.on=false;G.has=false;G.dead=false;G.shake=0;G.flash=0;GX.clearRect(0,0,320,200)}
 function goreStart(){
   goreClear();G.on=G.has=G.dead=true;G.t=0;G.shake=.5;G.flash=.18;
-  const cx=RX+5,cy=GY-14-S.jy,cols=['#c1121f','#8a0b14','#ff2a3a','#ffc9a0','#f2ead3','#4a5d7a','#ffb347','#3df2e0','#e0607a','#1e2a40'];
+  const cx=RX+5,cy=GY-14-S.jy,cols=['#c1121f','#8a0b14','#ff2a3a','#f2ead3','#e0607a'].concat([CH.s,CH.b,CH.h,CH.w,CH.p]);
   for(let i=0;i<300;i++){
     const big=i<80,a=rnd()*Math.PI*2,sp=(big?90:60)+rnd()*(big?330:560);
     G.p.push({x:cx+(rnd()-.5)*6,y:cy+(rnd()-.5)*10,vx:Math.cos(a)*sp*1.15,vy:Math.sin(a)*sp-130,s:big?2+(rnd()*3|0):1,c:big?pick(cols):pick(BL),big,b:0,fy:GY+2+rnd()*54});
@@ -570,7 +579,7 @@ function draw(t){
   const celOn=S.state==='clear'&&CEL.on;if(celOn){celBack();S.jy=Math.abs(Math.sin((performance.now()/1000-CEL.t0)*7))*9}
   /* runner */
   const cr=S.cr,legs=Math.floor(sc/6)%2&&S.state==='run'?LEGB:LEGA;
-  const rows=cr?TOP.concat(['.wwwwwww..']):TOP.concat(legs);
+  const rows=cr?topRows().concat(['.wwwwwww..']):topRows().concat(legs);
   if(!G.dead)spr(rows,RX,GY-rows.length-S.jy);
   if(S.state==='fail')R(0,0,320,GY,'#ff2e9733');
   if(G.has)X.drawImage(G.c,0,0);
@@ -612,6 +621,12 @@ function sel(id,attr,key){
     const upd=()=>g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset[attr]===S[key]));
     b.onclick=()=>{S[key]=b.dataset[attr];upd()};upd()});
 }
+function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRows().concat(LEGA).forEach((r,j)=>{for(let i=0;i<r.length;i++){const k=PAL[r[i]];if(k){c.fillStyle=k;c.fillRect(i+1,j+1,1,1)}}})}
+{const cps=$('cps');[['h','Hair'],['s','Skin'],['b','Shirt'],['p','Pants'],['w','Shoes']].forEach(([k,l])=>{
+  const d=document.createElement('label');d.className='cp';d.innerHTML=l+'<input type="color">';const i=d.querySelector('input');i.value=CH[k];
+  i.addEventListener('input',()=>{CH[k]=i.value;applyCH();pvDraw()});cps.appendChild(d)});
+  const gb=$('gd').querySelectorAll('button'),gu=()=>gb.forEach(b=>b.classList.toggle('on',b.dataset.g===CH.g));
+  gb.forEach(b=>b.onclick=()=>{CH.g=b.dataset.g;applyCH();gu();pvDraw()});gu();pvDraw()}
 const vr=()=>{$('vr').textContent=S.voice[0].toUpperCase()+S.voice.slice(1)+' range '+VOICES[S.voice].r};
 sel('vc','v','voice');vr();$('vc').addEventListener('click',vr);
 addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;S.music=S.music==='on'?'off':'on';updBest();
