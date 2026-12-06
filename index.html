@@ -35,7 +35,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #lb{background:#050a14}
 .ov.gore{background:#050a1466}.gore h1,.gore p{text-shadow:0 0 6px #000,0 0 12px #000}
 #lbl{display:grid;grid-template-columns:2em 1fr auto auto;gap:4px 10px;text-align:left;max-height:55%;overflow:auto;width:min(92%,520px)}
-#lbl .me{color:var(--yel)}#lbl span:nth-child(4n+3){text-align:right}.hide{display:none!important}
+#lbl .av{display:flex;align-items:center;gap:8px}#lbl canvas{width:24px;height:30px;image-rendering:pixelated;flex:none}#lbl .me{color:var(--yel)}#lbl span:nth-child(4n+3){text-align:right}.hide{display:none!important}
 </style></head><body>
 <div id="rot">Rotate your phone sideways for a bigger game</div>
 <div id="wrap">
@@ -44,13 +44,13 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <h1>TONE RUNNER</h1>
 <p>Sing the note to clear each obstacle.<br>Higher than the root: jump. Lower: duck.</p>
 <p>Voice</p><div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><p id="vr"></p>
+<div class="row"><p>Name</p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><button id="lbb">Leaderboard</button></div>
 <p>Character</p><div id="chr"><canvas id="pv" width="12" height="15"></canvas><div class="row" id="cps"></div></div>
 <p>Difficulty</p><div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Bloody</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
-<div class="row"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><button id="lbb">Leaderboard</button></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.6</div><p>Headphones work best, so the music stays out of your mic.</p>
+<p id="err"></p><div id="ver">v0.7</div><p>Headphones work best, so the music stays out of your mic.</p>
 </div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
 <div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>
@@ -211,7 +211,7 @@ function updBest(){const b=best(menuBid());$('bs').textContent=b.score?'Your bes
 async function postScore(id){
   const el=$('mx');if(!window.LB||!LB.ok){el.textContent='';return}
   el.textContent='Posting to the leaderboard...';
-  try{const r=await LB.submit(id,playerName(),S.score,S.level);el.textContent=r==='skip'?'Your online best is already higher.':'Posted to the leaderboard.'}
+  try{const r=await LB.submit(id,playerName(),S.score,S.level,chCode());el.textContent=r==='skip'?'Your online best is already higher.':'Posted to the leaderboard.'}
   catch(e){el.textContent='Could not post the score ('+((e&&e.code)||'error')+').'}
 }
 async function showBoard(id){
@@ -221,7 +221,7 @@ async function showBoard(id){
   $('lbs').textContent='Loading...';
   try{
     const rows=await LB.top(id);$('lbs').textContent=rows.length?'':'No scores yet. Be the first.';
-    rows.forEach((r,i)=>[i+1,r.name,r.score,'L'+r.level].forEach(v=>{const e=document.createElement('span');e.textContent=v;if(r.me)e.className='me';list.appendChild(e)}));
+    rows.forEach((r,i)=>[i+1,r.name,r.score,'L'+r.level].forEach((v,k)=>{const e=document.createElement('span');if(k===1){e.className='av';e.appendChild(avatar(r.ch));const n=document.createElement('span');n.textContent=v;e.appendChild(n)}else e.textContent=v;if(r.me)e.classList.add('me');list.appendChild(e)}));
   }catch(e){$('lbs').textContent='Could not load scores ('+((e&&e.code)||'error')+').'}
 }
 /* sim */
@@ -621,6 +621,8 @@ function sel(id,attr,key){
     const upd=()=>g.querySelectorAll('button').forEach(x=>x.classList.toggle('on',x.dataset[attr]===S[key]));
     b.onclick=()=>{S[key]=b.dataset[attr];upd()};upd()});
 }
+const chCode=()=>'hsbpw'.split('').map(k=>CH[k].slice(1)).join('').toLowerCase();
+function avatar(code){const c=document.createElement('canvas');c.width=12;c.height=15;const x=c.getContext('2d'),P={},d=[CH_DEF.h,CH_DEF.s,CH_DEF.b,CH_DEF.p,CH_DEF.w];'hsbpw'.split('').forEach((k,i)=>P[k]=/^[0-9a-f]{30}$/.test(code||'')?'#'+code.slice(i*6,i*6+6):d[i]);TOP.concat(LEGA).forEach((r,j)=>{for(let i=0;i<r.length;i++){const k=P[r[i]];if(k){x.fillStyle=k;x.fillRect(i+1,j+1,1,1)}}});return c}
 function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRows().concat(LEGA).forEach((r,j)=>{for(let i=0;i<r.length;i++){const k=PAL[r[i]];if(k){c.fillStyle=k;c.fillRect(i+1,j+1,1,1)}}})}
 {const cps=$('cps');[['h','Hair'],['s','Skin'],['b','Shirt'],['p','Pants'],['w','Shoes']].forEach(([k,l])=>{
   const d=document.createElement('label');d.className='cp';d.innerHTML=l+'<input type="color">';const i=d.querySelector('input');i.value=CH[k];
@@ -659,12 +661,12 @@ if(cfg&&cfg.apiKey){try{
   const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
   const uid=async()=>auth.currentUser?auth.currentUser.uid:(await signInAnonymously(auth)).user.uid;
   window.LB={ok:true,
-    async submit(board,name,score,level){
+    async submit(board,name,score,level,ch){
       const u=await uid(),col=['boards',board,'scores'],old=await getDoc(doc(db,...col,u)),legacy=old.exists()&&String(old.data().name).toLowerCase()===name.toLowerCase(),ref=doc(db,...col,legacy?u:u+'_'+name.toLowerCase()),cur=legacy?old:await getDoc(ref);
       if(cur.exists()&&cur.data().score>=score)return 'skip';
-      await setDoc(ref,{name,score,level,board,ts:serverTimestamp()});return 'ok'},
+      await setDoc(ref,{name,score,level,board,ch,ts:serverTimestamp()});return 'ok'},
     async top(board){
       const q=query(collection(db,'boards',board,'scores'),orderBy('score','desc'),limit(10));
-      return (await getDocs(q)).docs.map(d=>({name:d.data().name,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&(d.id===auth.currentUser.uid||d.id.startsWith(auth.currentUser.uid+'_'))}))}};
+      return (await getDocs(q)).docs.map(d=>({name:d.data().name,ch:d.data().ch,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&(d.id===auth.currentUser.uid||d.id.startsWith(auth.currentUser.uid+'_'))}))}};
 }catch(e){console.warn('Leaderboard unavailable',e)}}
 </script></body></html>

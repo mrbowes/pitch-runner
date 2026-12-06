@@ -50,8 +50,10 @@ service cloud.firestore {{
       function mine() {{ return docId == request.auth.uid || docId == request.auth.uid + '_' + incoming().name.lower(); }}
 
       function shapeOk() {{
-        return incoming().keys().hasOnly(['name', 'score', 'level', 'board', 'ts'])
-          && incoming().keys().hasAll(['name', 'score', 'level', 'board', 'ts'])
+        return incoming().keys().hasOnly(['name', 'score', 'level', 'board', 'ch', 'ts'])
+          && incoming().keys().hasAll(['name', 'score', 'level', 'board', 'ch', 'ts'])
+          && incoming().ch is string
+          && incoming().ch.matches('^[0-9a-f]{{30}}$')
           && incoming().name is string
           && incoming().name.matches('^[A-Za-z0-9 ._-]{{1,12}}$')
           && incoming().score is int
