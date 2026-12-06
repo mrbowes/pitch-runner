@@ -147,7 +147,7 @@ function begin(keep){
   stopMusic();
   if(!keep)build();
   S.lv.bs.forEach(b=>b.cleared=false);
-  if(!keep){S.base=S.score;S.retries=0}else S.retries++;S.lvScore=0;S.score=S.base;S.pop=null;
+  S.base=S.score;S.retries=0;S.lvScore=0;S.score=S.base;S.pop=null;
   MU.i=0;Object.assign(S,{state:'root',ps:performance.now()/1000,tRun:0,scroll:0,hold:0,jy:0,cn:4,fail:null,ph:'cruise',cb:null,si:0,ci:-1,st:0,pt:0,tl:9});
   $('menu').classList.add('hide');$('msg').classList.add('hide');
   tone(fq(S.lv.root),2,'triangle',.35);
@@ -156,10 +156,12 @@ function showMsg(t,s,b){$('mt').textContent=t;$('ms').textContent=s;$('mb').text
 function fail(b){
   stopMusic();S.state='fail';S.fail=b;
   tone(220,.25,'sawtooth',.2);setTimeout(()=>tone(165,.4,'sawtooth',.2),200);
-  const L=S.lv;
-  showMsg('Bummer, try again?',L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
-    :'That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(L.root+b.sem[0])+' in '+keyName(),'Try again');
-  $('mx').textContent='Each retry cuts this level\'s points by 25%.';
+  const L=S.lv,id=bid(),bb=best(id),isNew=S.score>bb.score;
+  if(isNew)lsSet('pr.best.'+id,JSON.stringify({score:S.score,level:S.level}));
+  const what=L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
+    :'That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(L.root+b.sem[0])+' in '+keyName()+'.';
+  showMsg('Bummer, try again?',what+' Final score '+S.score+', level '+S.level+(isNew?'. New high score!':' (best '+bb.score+').'),'Try again');
+  $('mx').textContent='';if(S.score>0)postScore(id);
 }
 function keyName(){return NAMES[S.key.pc]+' '+S.key.mode}
 function clearLevel(){
@@ -174,12 +176,11 @@ const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=
 const best=b=>{try{return JSON.parse(lsGet('pr.best.'+b))||{score:0,level:0}}catch(e){return{score:0,level:0}}};
 const bid=()=>S.diff+'-'+(S.lv&&S.lv.mel?'music':'solo');
 const menuBid=()=>S.diff+'-'+(S.music==='on'?'music':'solo');
-const pen=()=>Math.max(.25,1-.25*S.retries);
-const sync=()=>{S.score=S.base+Math.round(S.lvScore*pen())};
+const sync=()=>{S.score=S.base+S.lvScore};
 function award(b,frac){
   const i=S.lv.bs.indexOf(b),mult=1+.1*Math.min(i,5);
   const pts=Math.round((S.lv.mel?b.sq.length*100+Math.round(200*frac):100+Math.round(100*frac))*mult);
-  S.lvScore+=pts;S.pop={v:Math.round(pts*pen()),t:performance.now()};sync();
+  S.lvScore+=pts;S.pop={v:pts,t:performance.now()};sync();
 }
 const playerName=()=>($('nm').value.replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,12))||'Player';
 function updBest(){const b=best(menuBid());$('bs').textContent=b.score?'Your best here: '+b.score+' (level '+b.level+')':'No score on this board yet'}
@@ -377,7 +378,7 @@ $('go').onclick=async()=>{
   catch(e){$('err').textContent='Mic error ('+(e&&e.name||'unknown')+'): '+(e&&e.name==='NotAllowedError'?'access was denied. Allow the mic in your browser, or download the file and open it locally.':e&&e.name==='NotFoundError'?'no microphone was found.':'could not start the mic.');return}
   S.level=1;S.key=null;S.score=0;begin(false);
 };
-$('mb').onclick=()=>{if(S.state==='fail')begin(true);else{S.level++;begin(false)}};
+$('mb').onclick=()=>{if(S.state==='fail'){S.level=1;S.key=null;S.score=0}else S.level++;begin(false)};
 $('mm').onclick=()=>{stopMusic();updBest();$('msg').classList.add('hide');$('menu').classList.remove('hide');S.state='menu'};
 requestAnimationFrame(loop);
 </script>

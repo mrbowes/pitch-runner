@@ -14,7 +14,7 @@ It's a single `index.html` file with no build step and no dependencies.
 
 - A fast electronic arpeggio track plays in the level's key while the runner cruises.
 - As a barrier approaches, the music **pauses** and the game plays the barrier's **melody**. Then it is your turn: sing the notes back **in order**. Each note must be held within half a semitone for a quarter second.
-- Finish the melody before the timer bar runs out and you clear the barrier. The music kicks back in and the runner jumps or ducks. Run out of time and you get "Bummer, try again?".
+- Finish the melody before the timer bar runs out and you clear the barrier. The music kicks back in and the runner jumps or ducks. Miss one and the run is over: you get "Bummer, try again?", your total is banked, and trying again starts a fresh run at level 1.
 - Press **M** at any time to mute or unmute the music.
 
 | Difficulty | Melody length | Interval range | What you see |
@@ -30,7 +30,7 @@ Levels get more barriers, longer melodies and wider intervals as you progress.
 - Each barrier is worth 100 points per note, plus a speed bonus of up to 200 for finishing early (up to 100 in single-note mode).
 - Clearing barriers back to back in a level raises a multiplier, up to x1.5.
 - Every cleared level adds a 500-point bonus times the level number.
-- A failed attempt throws away that attempt's points, and each retry cuts that level's points by 25% (down to 25%).
+- It's an arcade run: your score carries from level to level until you miss a barrier. Then the run ends, your total is banked and a new run starts at level 1.
 - Your best score is saved in your browser for each difficulty and music setting. Scores are kept on separate boards for easy, medium and hard, with music on and off.
 
 ### With music off: single-note barriers
