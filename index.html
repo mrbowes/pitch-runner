@@ -1,11 +1,11 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pitch Runner</title>
+<title>Tone Runner</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#050a14">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Pitch Runner"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Tone Runner"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png"><link rel="icon" href="icons/favicon-32.png">
 <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
@@ -41,7 +41,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="wrap">
 <canvas id="c" width="320" height="200"></canvas>
 <div id="menu" class="ov">
-<h1>PITCH RUNNER</h1>
+<h1>TONE RUNNER</h1>
 <p>Sing the note to clear each obstacle.<br>Higher than the root: jump. Lower: duck.</p>
 <p>Voice</p><div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><p id="vr"></p>
 <p>Character</p><div id="chr"><canvas id="pv" width="12" height="15"></canvas><div class="row" id="cps"></div></div>
@@ -50,7 +50,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><button id="lbb">Leaderboard</button></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.4</div><p>Headphones work best, so the music stays out of your mic.</p>
+<p id="err"></p><div id="ver">v0.5</div><p>Headphones work best, so the music stays out of your mic.</p>
 </div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
 <div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>

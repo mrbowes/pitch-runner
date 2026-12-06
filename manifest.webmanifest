@@ -1,6 +1,6 @@
 {
-  "name": "Pitch Runner",
-  "short_name": "Pitch Runner",
+  "name": "Tone Runner",
+  "short_name": "Tone Runner",
   "description": "A voice-training runner. Sing the notes to clear each obstacle.",
   "start_url": "./",
   "scope": "./",
