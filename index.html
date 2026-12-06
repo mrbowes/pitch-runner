@@ -35,7 +35,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #lb{background:#050a14}
 .ov.gore{background:#050a1466}.gore h1,.gore p{text-shadow:0 0 6px #000,0 0 12px #000}
 #lbl{display:grid;grid-template-columns:2em 1fr auto auto;gap:4px 10px;text-align:left;max-height:55%;overflow:auto;width:min(92%,520px)}
-#lbl .av{display:flex;align-items:center;gap:8px}#lbl canvas{width:24px;height:30px;image-rendering:pixelated;flex:none}#lbl .me{color:var(--yel)}#lbl span:nth-child(4n+3){text-align:right}.hide{display:none!important}
+#lbl .av{display:flex;align-items:center;gap:8px}#lbl small{font-size:10px;opacity:.7}#lbl canvas{width:24px;height:30px;image-rendering:pixelated;flex:none}#lbl .me{color:var(--yel)}#lbl span:nth-child(4n+3){text-align:right}.hide{display:none!important}
 </style></head><body>
 <div id="rot">Rotate your phone sideways for a bigger game</div>
 <div id="wrap">
@@ -50,7 +50,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Bloody</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.9</div><p>Headphones work best, so the music stays out of your mic.</p>
+<p id="err"></p><div id="ver">v0.10</div><p>Headphones work best, so the music stays out of your mic.</p>
 </div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
 <div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>
@@ -222,7 +222,7 @@ function updBest(){
 async function postScore(id){
   const el=$('mx');if(!window.LB||!LB.ok){el.textContent='';return}
   el.textContent='Posting to the leaderboard...';
-  try{const r=await LB.submit(id,playerName(),S.score,S.level,chCode());el.textContent=r==='skip'?'Your online best is already higher.':'Posted to the leaderboard.'}
+  try{const r=await LB.submit(id,playerName(),S.score,S.level,chCode(),S.voice);el.textContent=r==='skip'?'Your online best is already higher.':'Posted to the leaderboard.'}
   catch(e){el.textContent='Could not post the score ('+((e&&e.code)||'error')+').'}
 }
 async function showBoard(id){
@@ -232,7 +232,7 @@ async function showBoard(id){
   $('lbs').textContent='Loading...';
   try{
     const rows=await LB.top(id);$('lbs').textContent=rows.length?'':'No scores yet. Be the first.';
-    rows.forEach((r,i)=>[i+1,r.name,r.score,'L'+r.level].forEach((v,k)=>{const e=document.createElement('span');if(k===1){e.className='av';e.appendChild(avatar(r.ch));const n=document.createElement('span');n.textContent=v;e.appendChild(n)}else e.textContent=v;if(r.me)e.classList.add('me');list.appendChild(e)}));
+    rows.forEach((r,i)=>[i+1,r.name,r.score,'L'+r.level].forEach((v,k)=>{const e=document.createElement('span');if(k===1){e.className='av';e.appendChild(avatar(r.ch));const n=document.createElement('span');n.textContent=v;if(VOICES[r.v]){const q=document.createElement('small');q.textContent=r.v[0].toUpperCase()+r.v.slice(1)+' '+VOICES[r.v].r;n.appendChild(document.createElement('br'));n.appendChild(q)}e.appendChild(n)}else e.textContent=v;if(r.me)e.classList.add('me');list.appendChild(e)}));
   }catch(e){$('lbs').textContent='Could not load scores ('+((e&&e.code)||'error')+').'}
 }
 /* sim */
@@ -672,15 +672,15 @@ if(cfg&&cfg.apiKey){try{
   const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
   const uid=async()=>auth.currentUser?auth.currentUser.uid:(await signInAnonymously(auth)).user.uid;
   window.LB={ok:true,
-    async submit(board,name,score,level,ch){
+    async submit(board,name,score,level,ch,v){
       const u=await uid(),col=['boards',board,'scores'],old=await getDoc(doc(db,...col,u)),legacy=old.exists()&&String(old.data().name).toLowerCase()===name.toLowerCase(),ref=doc(db,...col,legacy?u:u+'_'+name.toLowerCase()),cur=legacy?old:await getDoc(ref);
       if(cur.exists()&&cur.data().score>=score)return 'skip';
-      await setDoc(ref,{name,score,level,board,ch,ts:serverTimestamp()});return 'ok'},
+      await setDoc(ref,{name,score,level,board,ch,v,ts:serverTimestamp()});return 'ok'},
     async mine(board,name){
       const r=await getDocs(query(collection(db,'boards',board,'scores'),where('name','==',name),limit(25)));let b={score:0,level:0};r.docs.forEach(d=>{if(d.data().score>b.score)b={score:d.data().score,level:d.data().level}});return b},
     async top(board){
       const q=query(collection(db,'boards',board,'scores'),orderBy('score','desc'),limit(10));
-      return (await getDocs(q)).docs.map(d=>({name:d.data().name,ch:d.data().ch,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&(d.id===auth.currentUser.uid||d.id.startsWith(auth.currentUser.uid+'_'))}))}};
+      return (await getDocs(q)).docs.map(d=>({name:d.data().name,ch:d.data().ch,v:d.data().v,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&(d.id===auth.currentUser.uid||d.id.startsWith(auth.currentUser.uid+'_'))}))}};
 if(window.updBest)updBest();
 }catch(e){console.warn('Leaderboard unavailable',e)}}
 </script></body></html>
