@@ -50,7 +50,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Bloody</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.7</div><p>Headphones work best, so the music stays out of your mic.</p>
+<p id="err"></p><div id="ver">v0.8</div><p>Headphones work best, so the music stays out of your mic.</p>
 </div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
 <div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>
@@ -180,7 +180,7 @@ function fail(b){
   stopMusic();S.state='fail';S.fail=b;
   tone(220,.25,'sawtooth',.2);setTimeout(()=>tone(165,.4,'sawtooth',.2),200);
   const L=S.lv,id=bid(),bb=best(id),isNew=S.score>bb.score;
-  if(isNew)lsSet('pr.best.'+id,JSON.stringify({score:S.score,level:S.level}));
+  if(isNew)lsSet(bestKey(id),JSON.stringify({score:S.score,level:S.level}));
   const what=L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
     :'That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(L.root+b.sem[0])+' in '+keyName()+'.';
   const card=()=>{showMsg('Bummer, try again?',what+' Final score '+S.score+', level '+S.level+(isNew?'. New high score!':' (best '+bb.score+').'),'Try again');
@@ -191,13 +191,14 @@ function keyName(){return NAMES[S.key.pc]+' '+S.key.mode}
 function clearLevel(){
   stopMusic();goreClear();S.state='clear';{const r=S.lv.root+12,th=S.lv.mode==='major'?4:3;[0,th,7,12].forEach((k,i)=>setTimeout(()=>tone(fq(r+k),.18,'square',.12),i*120))}
   S.lvScore+=500*S.level;sync();
-  const id=bid(),bb=best(id),isNew=S.score>bb.score;if(isNew)lsSet('pr.best.'+id,JSON.stringify({score:S.score,level:S.level}));
+  const id=bid(),bb=best(id),isNew=S.score>bb.score;if(isNew)lsSet(bestKey(id),JSON.stringify({score:S.score,level:S.level}));
   celStart();setTimeout(()=>{if(S.state==='clear')showMsg('Level '+S.level+' clear!','Score '+S.score+(isNew?'. New high score! ':' (best '+bb.score+'). ')+(S.lv.mel?'Next up: longer melodies and more barriers.':'Next up: more barriers and wider intervals.'),'Next level');},4200);
   postScore(id);
 }
 /* scoring */
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
-const best=b=>{try{return JSON.parse(lsGet('pr.best.'+b))||{score:0,level:0}}catch(e){return{score:0,level:0}}};
+const bestKey=b=>'pr.best.'+b+'.'+playerName().toLowerCase();
+const best=b=>{try{return JSON.parse(lsGet(bestKey(b)))||{score:0,level:0}}catch(e){return{score:0,level:0}}};
 const bid=()=>S.diff+'-'+(S.lv&&S.lv.mel?'music':'solo');
 const menuBid=()=>S.diff+'-'+(S.music==='on'?'music':'solo');
 const sync=()=>{S.score=S.base+S.lvScore};
@@ -207,7 +208,12 @@ function award(b,frac){
   S.lvScore+=pts;S.pop={v:pts,t:performance.now()};sync();
 }
 const playerName=()=>($('nm').value.replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,12))||'Player';
-function updBest(){const b=best(menuBid());$('bs').textContent=b.score?'Your best here: '+b.score+' (level '+b.level+')':'No score on this board yet'}
+const lead={};
+function updBest(){
+  const id=menuBid(),b=best(id),L=lead[id],show=()=>{const l=lead[id];$('bs').textContent='Your best: '+b.score+(window.LB&&LB.ok?' - High score: '+(l&&l.row?l.row.score+' ('+l.row.name+')':'none yet'):'')};
+  show();
+  if(window.LB&&LB.ok&&(!L||Date.now()-L.t>30000)){lead[id]={t:Date.now(),row:L&&L.row};LB.top(id).then(r=>{lead[id]={t:Date.now(),row:r[0]||null};if(menuBid()===id)updBest()}).catch(()=>{})}
+}
 async function postScore(id){
   const el=$('mx');if(!window.LB||!LB.ok){el.textContent='';return}
   el.textContent='Posting to the leaderboard...';
@@ -634,7 +640,7 @@ addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;S.music=S.musi
   document.querySelectorAll('#mu button').forEach(x=>x.classList.toggle('on',x.dataset.m===S.music));
   if(S.music==='off')stopMusic();else if(S.state==='run'&&S.ph==='cruise')startMusic(true)});
 sel('df','d','diff');sel('mu','m','music');sel('bl','b','bloody');
-$('nm').value=lsGet('pr.name')||'';$('nm').addEventListener('input',()=>lsSet('pr.name',$('nm').value));
+$('nm').value=lsGet('pr.name')||'';$('nm').addEventListener('input',()=>{lsSet('pr.name',$('nm').value);updBest()});
 $('df').addEventListener('click',updBest);$('mu').addEventListener('click',updBest);updBest();
 $('lbb').onclick=()=>showBoard(menuBid());$('ml').onclick=()=>showBoard(bid());$('lbx').onclick=()=>$('lb').classList.add('hide');
 $('go').onclick=async()=>{
@@ -668,5 +674,6 @@ if(cfg&&cfg.apiKey){try{
     async top(board){
       const q=query(collection(db,'boards',board,'scores'),orderBy('score','desc'),limit(10));
       return (await getDocs(q)).docs.map(d=>({name:d.data().name,ch:d.data().ch,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&(d.id===auth.currentUser.uid||d.id.startsWith(auth.currentUser.uid+'_'))}))}};
+if(window.updBest)updBest();
 }catch(e){console.warn('Leaderboard unavailable',e)}}
 </script></body></html>
