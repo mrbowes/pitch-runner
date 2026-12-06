@@ -25,6 +25,12 @@ It's a single `index.html` file with no build step and no dependencies.
 
 Levels get more barriers, longer melodies and wider intervals as you progress.
 
+### Themes and bloody mode
+
+Every level picks a random 80s-flavored environment, never the same one twice in a row, each with its own sky, scenery, weather, flying things and obstacles: Neon Rain City, Samurai Dusk, Desert Temple, Machine Wasteland, Glow Rainforest, Frosty Village and Dead City.
+
+Turn **Bloody** on in the settings and a miss makes the runner explode into a shower of gibs that soaks the sides of the screen. It is off by default.
+
 ### Scoring
 
 - Each barrier is worth 100 points per note, plus a speed bonus of up to 200 for finishing early (up to 100 in single-note mode).
