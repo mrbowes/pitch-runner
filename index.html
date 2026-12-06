@@ -18,7 +18,12 @@ button{font:inherit;color:var(--ink);background:#12263a;border:3px solid var(--c
 button.on{background:var(--cyan);color:#12062b}
 button.go{border-color:var(--yel);background:var(--yel);color:#12062b}
 button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
-#err{color:#ff8a8a}.hide{display:none!important}
+#err{color:#ff8a8a}
+input{font:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cyan);padding:8px 10px;width:11em}
+input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+#lb{background:#050a14}
+#lbl{display:grid;grid-template-columns:2em 1fr auto auto;gap:4px 10px;text-align:left;max-height:55%;overflow:auto;width:min(92%,520px)}
+#lbl .me{color:var(--yel)}#lbl span:nth-child(4n+3){text-align:right}.hide{display:none!important}
 </style></head><body>
 <div id="wrap">
 <canvas id="c" width="320" height="200"></canvas>
@@ -28,10 +33,13 @@ button:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p>Voice</p><div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><p id="vr"></p>
 <p>Difficulty</p><div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
 <p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div>
+<div class="row"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><button id="lbb">Leaderboard</button></div>
+<p id="bs"></p>
 <button class="go" id="go">Start</button>
 <p id="err"></p><p>Headphones work best, so the music stays out of your mic.</p>
 </div>
-<div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><div class="row"><button class="go" id="mb"></button><button id="mm">Settings</button></div></div>
+<div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
+<div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>
 </div>
 <script>
 const X=document.getElementById('c').getContext('2d');X.imageSmoothingEnabled=false;
@@ -40,7 +48,7 @@ const SC={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
 const VOICES={soprano:{lo:60,hi:84,r:'C4-C6'},mezzo:{lo:57,hi:81,r:'A3-A5'},alto:{lo:53,hi:77,r:'F3-F5'},tenor:{lo:48,hi:72,r:'C3-C5'},baritone:{lo:45,hi:69,r:'A2-A4'},bass:{lo:40,hi:64,r:'E2-E4'}};
 const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp:1.5}};
 const SPD=60,RX=60,GY=140,TOL=.5;
-const S={voice:'baritone',diff:'medium',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on'};
+const S={voice:'baritone',diff:'medium',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',score:0,base:0,lvScore:0,retries:0,pop:null};
 let ac,an,buf;
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
@@ -139,6 +147,7 @@ function begin(keep){
   stopMusic();
   if(!keep)build();
   S.lv.bs.forEach(b=>b.cleared=false);
+  if(!keep){S.base=S.score;S.retries=0}else S.retries++;S.lvScore=0;S.score=S.base;S.pop=null;
   MU.i=0;Object.assign(S,{state:'root',ps:performance.now()/1000,tRun:0,scroll:0,hold:0,jy:0,cn:4,fail:null,ph:'cruise',cb:null,si:0,ci:-1,st:0,pt:0,tl:9});
   $('menu').classList.add('hide');$('msg').classList.add('hide');
   tone(fq(S.lv.root),2,'triangle',.35);
@@ -150,11 +159,45 @@ function fail(b){
   const L=S.lv;
   showMsg('Bummer, try again?',L.mel?'The melody was '+b.sem.map(x=>nn(L.root+x)).join(' ')+' in '+keyName()+'. You got '+S.si+' of '+b.sq.length+'.'
     :'That was a '+(b.k>0?'jump':'duck')+': '+ord(b.k)+(b.k>0?' up':' down')+' = '+nn(L.root+b.sem[0])+' in '+keyName(),'Try again');
+  $('mx').textContent='Each retry cuts this level\'s points by 25%.';
 }
 function keyName(){return NAMES[S.key.pc]+' '+S.key.mode}
 function clearLevel(){
   stopMusic();S.state='clear';{const r=S.lv.root+12,th=S.lv.mode==='major'?4:3;[0,th,7,12].forEach((k,i)=>setTimeout(()=>tone(fq(r+k),.18,'square',.12),i*120))}
-  showMsg('Level '+S.level+' clear!',S.lv.mel?'Next up: longer melodies and more barriers.':'Next up: more barriers and wider intervals.','Next level');
+  S.lvScore+=500*S.level;sync();
+  const id=bid(),bb=best(id),isNew=S.score>bb.score;if(isNew)lsSet('pr.best.'+id,JSON.stringify({score:S.score,level:S.level}));
+  showMsg('Level '+S.level+' clear!','Score '+S.score+(isNew?'. New high score! ':' (best '+bb.score+'). ')+(S.lv.mel?'Next up: longer melodies and more barriers.':'Next up: more barriers and wider intervals.'),'Next level');
+  postScore(id);
+}
+/* scoring */
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}},lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const best=b=>{try{return JSON.parse(lsGet('pr.best.'+b))||{score:0,level:0}}catch(e){return{score:0,level:0}}};
+const bid=()=>S.diff+'-'+(S.lv&&S.lv.mel?'music':'solo');
+const menuBid=()=>S.diff+'-'+(S.music==='on'?'music':'solo');
+const pen=()=>Math.max(.25,1-.25*S.retries);
+const sync=()=>{S.score=S.base+Math.round(S.lvScore*pen())};
+function award(b,frac){
+  const i=S.lv.bs.indexOf(b),mult=1+.1*Math.min(i,5);
+  const pts=Math.round((S.lv.mel?b.sq.length*100+Math.round(200*frac):100+Math.round(100*frac))*mult);
+  S.lvScore+=pts;S.pop={v:Math.round(pts*pen()),t:performance.now()};sync();
+}
+const playerName=()=>($('nm').value.replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice(0,12))||'Player';
+function updBest(){const b=best(menuBid());$('bs').textContent=b.score?'Your best here: '+b.score+' (level '+b.level+')':'No score on this board yet'}
+async function postScore(id){
+  const el=$('mx');if(!window.LB||!LB.ok){el.textContent='';return}
+  el.textContent='Posting to the leaderboard...';
+  try{const r=await LB.submit(id,playerName(),S.score,S.level);el.textContent=r==='skip'?'Your online best is already higher.':'Posted to the leaderboard.'}
+  catch(e){el.textContent='Could not post the score ('+((e&&e.code)||'error')+').'}
+}
+async function showBoard(id){
+  const [d,m]=id.split('-'),list=$('lbl');$('lb').classList.remove('hide');list.textContent='';
+  $('lbt').textContent=d[0].toUpperCase()+d.slice(1)+', music '+(m==='music'?'on':'off');$('lbs').textContent='';
+  if(!window.LB||!LB.ok){$('lbs').textContent='The online leaderboard is not set up yet. Local best: '+best(id).score;return}
+  $('lbs').textContent='Loading...';
+  try{
+    const rows=await LB.top(id);$('lbs').textContent=rows.length?'':'No scores yet. Be the first.';
+    rows.forEach((r,i)=>[i+1,r.name,r.score,'L'+r.level].forEach(v=>{const e=document.createElement('span');e.textContent=v;if(r.me)e.className='me';list.appendChild(e)}));
+  }catch(e){$('lbs').textContent='Could not load scores ('+((e&&e.code)||'error')+').'}
 }
 /* sim */
 function pose(t,dt){
@@ -191,7 +234,7 @@ function runMel(t,dt){
   S.hold=ok?S.hold+dt:Math.max(0,S.hold-dt*(S.m==null?1:3));
   if(S.hold>=.25){
     S.hold=0;S.si++;
-    if(S.si>=N){b.cleared=true;S.ph='cruise';tone(fq(L.root+19),.14,'square',.1);startMusic(true)}
+    if(S.si>=N){b.cleared=true;award(b,Math.max(0,1-S.st/S.tl));S.ph='cruise';tone(fq(L.root+19),.14,'square',.1);startMusic(true)}
     else tone(fq(L.root+b.sem[S.si-1]),.12,'triangle',.18);
   }else if(S.st>S.tl)fail(b);
 }
@@ -204,7 +247,7 @@ function run(t,dt){if(S.lv.mel)return runMel(t,dt);
     if(nb.t-S.tRun<1.6){
       const ok=S.m!=null&&Math.abs(S.m-(L.root+nb.sem[0]))<=TOL;
       S.hold=ok?S.hold+dt:Math.max(0,S.hold-dt*(S.m==null?1:3));
-      if(S.hold>=.25){nb.cleared=true;S.hold=0;tone(fq(L.root+19),.12,'square',.1)}
+      if(S.hold>=.25){nb.cleared=true;award(nb,Math.max(0,Math.min(1,(nb.t-S.tRun)/1.6)));S.hold=0;tone(fq(L.root+19),.12,'square',.1)}
     }
   }else if(S.tRun>L.end)clearLevel();
 }
@@ -240,15 +283,15 @@ function tgtSem(){const L=S.lv;if(!L||S.state!=='run')return null;
 function melPanel(){
   const L=S.lv,b=S.cb;if(!b||S.state!=='run'||S.ph==='cruise')return;
   const N=b.sq.length,li=S.ph==='listen',sp=Math.min(34,280/N),w=N*sp+16,x0=160-w/2,bw=Math.min(28,sp-4);
-  R(x0,18,w,54,'#050a14dd');R(x0,18,w,1,'#3df2e0');R(x0,71,w,1,'#3df2e0');
-  txt(li?'LISTEN':'YOUR TURN',160,32,8,li?'#ffb347':'#7cffb2','center');
+  R(x0,30,w,54,'#050a14dd');R(x0,30,w,1,'#3df2e0');R(x0,83,w,1,'#3df2e0');
+  txt(li?'LISTEN':'YOUR TURN',160,44,8,li?'#ffb347':'#7cffb2','center');
   for(let i=0;i<N;i++){
     const cx=x0+8+sp*i+sp/2,dn=!li&&i<S.si,cur=li?i===S.ci:i===S.si,col=dn?'#7cffb2':cur?'#ffb347':'#4a5d7a';
-    R(cx-bw/2,38,bw,14,col);R(cx-bw/2+1,39,bw-2,12,'#0b1220');
+    R(cx-bw/2,50,bw,14,col);R(cx-bw/2+1,51,bw-2,12,'#0b1220');
     const k=b.sq[i],lab=S.diff==='easy'||dn?nn(L.root+b.sem[i]):S.diff==='medium'?(k>0?'^':'v')+(Math.abs(k)+1):'?';
-    txt(lab,cx,49,8,col,'center');
+    txt(lab,cx,61,8,col,'center');
   }
-  if(!li){R(x0+8,62,w-16,3,'#12263a');R(x0+8,62,(w-16)*Math.max(0,1-S.st/S.tl),3,S.st>S.tl*.75?'#ff4d8d':'#3df2e0')}
+  if(!li){R(x0+8,74,w-16,3,'#12263a');R(x0+8,74,(w-16)*Math.max(0,1-S.st/S.tl),3,S.st>S.tl*.75?'#ff4d8d':'#3df2e0')}
 }
 function barrier(b,x){
   const h=10+Math.abs(b.k)*1.5;
@@ -289,9 +332,10 @@ function draw(t){
   if(S.state==='fail')R(0,0,320,GY,'#ff2e9733');
   melPanel();
   for(const d of RAIN)R(((d.x-t*25)%330+330)%330,(d.y+t*d.v)%GY,1,3,'#9fd8ff66');
+  if(S.pop&&S.state==='run'){const a=(performance.now()-S.pop.t)/1100;if(a<1)txt('+'+S.pop.v,RX+34,GY-44-a*26,8,'#7cffb2')}
   /* hud */
   if(L){
-    txt('LV '+S.level+'  '+keyName(),6,12,8,'#00f0ff');
+    txt('LV '+S.level+'  '+keyName(),6,12,8,'#00f0ff');txt('SCORE '+S.score,6,24,8,'#ffb347');
     R(220,6,94,6,'#2a0f5a');R(220,6,Math.min(94,94*S.tRun/L.end),6,'#ff2e97');
     if(S.m!=null||t-S.lastV<.3)txt('YOU '+nn(Math.round(S.mv)),314,26,8,'#fff','right');
   }
@@ -320,17 +364,40 @@ function sel(id,attr,key){
 }
 const vr=()=>{$('vr').textContent=S.voice[0].toUpperCase()+S.voice.slice(1)+' range '+VOICES[S.voice].r};
 sel('vc','v','voice');vr();$('vc').addEventListener('click',vr);
-addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;S.music=S.music==='on'?'off':'on';
+addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;S.music=S.music==='on'?'off':'on';updBest();
   document.querySelectorAll('#mu button').forEach(x=>x.classList.toggle('on',x.dataset.m===S.music));
   if(S.music==='off')stopMusic();else if(S.state==='run'&&S.ph==='cruise')startMusic(true)});
 sel('df','d','diff');sel('mu','m','music');
+$('nm').value=lsGet('pr.name')||'';$('nm').addEventListener('input',()=>lsSet('pr.name',$('nm').value));
+$('df').addEventListener('click',updBest);$('mu').addEventListener('click',updBest);updBest();
+$('lbb').onclick=()=>showBoard(menuBid());$('ml').onclick=()=>showBoard(bid());$('lbx').onclick=()=>$('lb').classList.add('hide');
 $('go').onclick=async()=>{
   $('err').textContent='';
   try{await initAudio();if(ac.state==='suspended')await ac.resume()}
   catch(e){$('err').textContent='Mic error ('+(e&&e.name||'unknown')+'): '+(e&&e.name==='NotAllowedError'?'access was denied. Allow the mic in your browser, or download the file and open it locally.':e&&e.name==='NotFoundError'?'no microphone was found.':'could not start the mic.');return}
-  S.level=1;S.key=null;begin(false);
+  S.level=1;S.key=null;S.score=0;begin(false);
 };
 $('mb').onclick=()=>{if(S.state==='fail')begin(true);else{S.level++;begin(false)}};
-$('mm').onclick=()=>{stopMusic();$('msg').classList.add('hide');$('menu').classList.remove('hide');S.state='menu'};
+$('mm').onclick=()=>{stopMusic();updBest();$('msg').classList.add('hide');$('menu').classList.remove('hide');S.state='menu'};
 requestAnimationFrame(loop);
+</script>
+<script>window.FIREBASE_CONFIG={apiKey:'',authDomain:'pitch-runner-bf55c.firebaseapp.com',projectId:'pitch-runner-bf55c',appId:''};</script>
+<script type="module">
+window.LB={ok:false};
+const cfg=window.FIREBASE_CONFIG;
+if(cfg&&cfg.apiKey){try{
+  const B='https://www.gstatic.com/firebasejs/10.12.2/';
+  const [{initializeApp},{getAuth,signInAnonymously},{getFirestore,doc,getDoc,setDoc,serverTimestamp,collection,query,orderBy,limit,getDocs}]=
+    await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
+  const app=initializeApp(cfg),auth=getAuth(app),db=getFirestore(app);
+  const uid=async()=>auth.currentUser?auth.currentUser.uid:(await signInAnonymously(auth)).user.uid;
+  window.LB={ok:true,
+    async submit(board,name,score,level){
+      const id=await uid(),ref=doc(db,'boards',board,'scores',id),cur=await getDoc(ref);
+      if(cur.exists()&&cur.data().score>=score)return 'skip';
+      await setDoc(ref,{name,score,level,board,ts:serverTimestamp()});return 'ok'},
+    async top(board){
+      const q=query(collection(db,'boards',board,'scores'),orderBy('score','desc'),limit(10));
+      return (await getDocs(q)).docs.map(d=>({name:d.data().name,score:d.data().score,level:d.data().level,me:!!auth.currentUser&&d.id===auth.currentUser.uid}))}};
+}catch(e){console.warn('Leaderboard unavailable',e)}}
 </script></body></html>

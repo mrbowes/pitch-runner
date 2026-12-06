@@ -25,9 +25,36 @@ It's a single `index.html` file with no build step and no dependencies.
 
 Levels get more barriers, longer melodies and wider intervals as you progress.
 
+### Scoring
+
+- Each barrier is worth 100 points per note, plus a speed bonus of up to 200 for finishing early (up to 100 in single-note mode).
+- Clearing barriers back to back in a level raises a multiplier, up to x1.5.
+- Every cleared level adds a 500-point bonus times the level number.
+- A failed attempt throws away that attempt's points, and each retry cuts that level's points by 25% (down to 25%).
+- Your best score is saved in your browser for each difficulty and music setting. Scores are kept on separate boards for easy, medium and hard, with music on and off.
+
 ### With music off: single-note barriers
 
 Each barrier is one note, a scale step away from the root. Obstacles on the ground are above the root and overhead ones are below it. Sing the note and hold it to clear the barrier. Easy mode previews the level's notes up front.
+
+## Online leaderboard (optional)
+
+The page works fine without it, and shows only your local best. To turn on a shared leaderboard with Firebase's free Firestore database:
+
+1. In the Firebase console, open **Build > Authentication > Sign-in method** and enable **Anonymous**.
+2. Open **Build > Firestore Database > Rules**, paste in `firestore.rules` from this repo, and publish.
+3. Open **Project settings > Your apps**, register a **Web app**, and copy its `firebaseConfig` values (`apiKey` and `appId`) into `window.FIREBASE_CONFIG` near the bottom of `index.html`. These values are meant to be public.
+
+Cheating protections, all enforced by the security rules:
+
+- Each anonymous user can write only their own single entry per board, and can never delete or lower it.
+- A score must be below the highest total that a perfect run could reach at the level reached, worked out per board and level.
+- Names are limited to 12 plain characters and the timestamp comes from the server.
+- An entry can be updated at most once every 15 seconds.
+
+These checks stop casual tampering and absurd scores, but a determined person can still post a believable fake score, since the game runs in the browser. Delete bad entries by hand in the console.
+
+If you change the scoring or level generation, regenerate the rules with `python3 tools/gen-rules.py`.
 
 ## Run it
 
