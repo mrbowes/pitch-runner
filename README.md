@@ -6,21 +6,28 @@ It's a single `index.html` file with no build step and no dependencies.
 
 ## How to play
 
-1. Pick your **voice type** (low, mid, or high) and a **difficulty**, then press Start and allow microphone access.
+1. Pick your **voice type** (soprano, mezzo, alto, tenor, baritone or bass), a **difficulty**, and whether **music** is on, then press Start and allow microphone access.
 2. Each level starts in a random major or minor key. You hear a 2-second **root tone**, then a 3-2-1 countdown.
-3. The runner moves forward automatically. Sing a note **higher** than the root to jump, or **lower** to duck.
-4. Each barrier is a scale step away from the root in the level's key. Sing the exact target note and hold it for a quarter second (within about half a semitone) to clear it.
-5. Miss one and you get "Bummer, try again?" and the level restarts.
+3. The runner moves forward automatically. Sing **higher** than the root to jump or **lower** to duck.
 
-Obstacles on the ground (cones, trash cans, crates) are intervals **above** the root. Overhead obstacles (signs, laundry) are intervals **below** it. The label on each shows the interval, such as `^3rd` or `v5th`.
+### With music on (default): melody barriers
 
-| Difficulty | Interval range | Notes |
-|---|---|---|
-| Easy | 2nd to 4th | The full melody is previewed after the root tone, and the target note shows on the pitch meter |
-| Medium | 2nd to 6th | Interval labels only |
-| Hard | Up to a full octave | More barriers from the start |
+- A fast electronic arpeggio track plays in the level's key while the runner cruises.
+- As a barrier approaches, the music **pauses** and the game plays the barrier's **melody**. Then it is your turn: sing the notes back **in order**. Each note must be held within half a semitone for a quarter second.
+- Finish the melody before the timer bar runs out and you clear the barrier. The music kicks back in and the runner jumps or ducks. Run out of time and you get "Bummer, try again?".
+- Press **M** at any time to mute or unmute the music.
 
-Levels get longer, wider in range, and denser as you progress.
+| Difficulty | Melody length | Interval range | What you see |
+|---|---|---|---|
+| Easy | 2 to 3 notes | 2nd to 4th | Note names, plus the target on the pitch meter |
+| Medium | 3 to 4 notes | 2nd to 6th | Interval numbers only |
+| Hard | 5 or more notes | Up to a full octave | Question marks until you sing each note |
+
+Levels get more barriers, longer melodies and wider intervals as you progress.
+
+### With music off: single-note barriers
+
+Each barrier is one note, a scale step away from the root. Obstacles on the ground are above the root and overhead ones are below it. Sing the note and hold it to clear the barrier. Easy mode previews the level's notes up front.
 
 ## Run it
 
