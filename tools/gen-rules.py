@@ -30,6 +30,7 @@ for diff in DIFF:
             total += level_max(diff, music, lv)
             row.append(total + 100)  # slack for rounding
         caps[f"{diff}-{'music' if music else 'solo'}"] = row
+        caps[f"{diff}-{'music' if music else 'solo'}-fast"] = row
 
 body = ',\n        '.join(f"'{k}': {v}" for k, v in caps.items())
 rules = f"""rules_version = '2';
