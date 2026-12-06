@@ -29,7 +29,7 @@ Levels get more barriers, longer melodies and wider intervals as you progress.
 
 Every level picks a random 80s-flavored environment, never the same one twice in a row, each with its own sky, scenery, weather, flying things and obstacles: Neon Rain City, Samurai Dusk, Desert Temple, Machine Wasteland, Glow Rainforest, Frosty Village and Dead City.
 
-Turn **Bloody** on in the settings and a miss makes the runner explode into a shower of gibs that soaks the sides of the screen. It is off by default.
+Turn **Overkill** on in the settings and a miss makes the runner explode into a shower of gibs that soaks the sides of the screen. It is off by default.
 
 ### Scoring
 
