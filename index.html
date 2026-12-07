@@ -38,6 +38,14 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #rgs{display:flex;gap:18px;align-items:center}#rgm{position:relative;width:46px;height:120px;border:3px solid var(--cyan);background:#0a1626}#rgd{position:absolute;left:50%;font-size:26px;line-height:1;transform:translate(-50%,50%);transition:bottom .08s;bottom:0}#rgb5 span{font-size:24px;opacity:.15;transition:opacity .15s}#rgb5 span.on{opacity:1}#rgn{font-size:16px;min-height:24px}#rgx{min-height:3em;max-width:520px}.wob{animation:wob .5s infinite alternate}@keyframes wob{to{transform:translateY(-4px) rotate(6deg)}}#rgb{margin:2px}#lbl .av{display:flex;align-items:center;gap:8px}#lbl small{font-size:10px;opacity:.7}#lbl canvas{width:24px;height:30px;image-rendering:pixelated;flex:none}#lbl .me{color:var(--yel)}#lbl span:nth-child(4n+3){text-align:right}.hide{display:none!important}
 #menu{gap:5px}#menu button{padding:5px 9px}#menu p{margin:0}
 @media (max-height:450px){h1{font-size:min(4.2vw,7vh)}#pv{width:36px;height:45px}.cp input{height:20px}#nm{padding:3px 8px}#menu button{padding:3px 8px}}
+@media (orientation:portrait){
+#menu,#lb,#rg{position:fixed;inset:0;z-index:60;background:#050914;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));gap:14px;font-size:max(12px,3.4vw)}
+#menu h1,#lb h1,#rg h1{font-size:max(22px,8vw)}
+#menu button,#lb button,#rg button{padding:9px 12px}
+#nm{padding:9px 10px;max-width:46vw}
+#pv{width:60px;height:75px}.cp input{width:42px;height:34px}
+#lbl{width:100%;max-width:520px}
+}
 </style></head><body>
 <div id="rot">Rotate your phone sideways for a bigger game</div>
 <div id="wrap">
@@ -51,7 +59,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Fast</p><div class="row" id="fs"><button data-f="off">Off</button><button data-f="on">On</button></div><p>Overkill</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.19</div>
+<p id="err"></p><div id="ver">v0.20</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>

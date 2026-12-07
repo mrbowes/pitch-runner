@@ -1,5 +1,5 @@
 // Tone Runner service worker: works offline and picks up updates on the next load.
-const V = 'pitch-runner-v21';
+const V = 'pitch-runner-v22';
 const CORE = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png'];
 const HOSTS = ['fonts.googleapis.com', 'fonts.gstatic.com', 'www.gstatic.com'];
 
