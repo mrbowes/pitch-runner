@@ -51,7 +51,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Fast</p><div class="row" id="fs"><button data-f="off">Off</button><button data-f="on">On</button></div><p>Overkill</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.18</div>
+<p id="err"></p><div id="ver">v0.19</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -248,7 +248,7 @@ async function postScore(id){
   const el=$('mx');if(!window.LB||!LB.ok){el.textContent='';return}
   el.textContent='Posting to the leaderboard...';
   try{const r=await LB.submit(id,playerName(),S.score,S.level,chCode(),S.voice);el.textContent=r==='skip'?'Your online best is already higher.':'Posted to the leaderboard.'}
-  catch(e){el.textContent='Could not post the score ('+((e&&e.code)||'error')+').'}
+  catch(e){el.textContent='Could not post the score ('+((e&&e.code)||'error')+(e&&e.detail?': '+e.detail:'')+').'}
 }
 async function showBoard(id){
   const [d,m,fs]=id.split('-'),list=$('lbl');$('lb').classList.remove('hide');list.textContent='';
@@ -747,7 +747,8 @@ if(cfg&&cfg.apiKey){try{
   const uid=async()=>auth.currentUser?auth.currentUser.uid:(await signInAnonymously(auth)).user.uid;
   window.LB={ok:true,
     async submit(board,name,score,level,ch,v){
-      const u=await uid(),col=['boards',board,'scores'],old=await getDoc(doc(db,...col,u)),legacy=old.exists()&&String(old.data().name).toLowerCase()===name.toLowerCase(),ref=doc(db,...col,legacy?u:u+'_'+name.toLowerCase()),cur=legacy?old:await getDoc(ref);
+      let u;try{if(auth.currentUser)await auth.currentUser.getIdToken(true);u=await uid()}catch(e){try{await auth.signOut()}catch(_){}u=(await signInAnonymously(auth)).user.uid}
+      const col=['boards',board,'scores'],old=await getDoc(doc(db,...col,u)),legacy=old.exists()&&String(old.data().name).toLowerCase()===name.toLowerCase(),ref=doc(db,...col,legacy?u:u+'_'+name.toLowerCase()),cur=legacy?old:await getDoc(ref);
       if(cur.exists()&&cur.data().score>=score){
         if(cur.data().v||!v)return 'skip';
         try{await setDoc(ref,{name,score:cur.data().score,level:cur.data().level,board,ch,v,ts:serverTimestamp()})}catch(e){}
@@ -755,7 +756,7 @@ if(cfg&&cfg.apiKey){try{
       /* fall back to older document shapes if the published rules predate the newer fields */
       const base={name,score,level,board,ts:serverTimestamp()};let last;
       for(const extra of [{ch,v},{ch},{}]){try{await setDoc(ref,Object.assign({},base,extra));return 'ok'}catch(e){last=e;if(!e||e.code!=='permission-denied')throw e}}
-      throw last},
+      last.detail=board+' '+(cur.exists()?'update':'create')+' '+(legacy?'old-id':'named-id')+' v'+(v||'-');throw last},
     async mine(board,name){
       const r=await getDocs(query(collection(db,'boards',board,'scores'),where('name','==',name),limit(25)));let b={score:0,level:0};r.docs.forEach(d=>{if(d.data().score>b.score)b={score:d.data().score,level:d.data().level}});return b},
     async top(board){
