@@ -51,7 +51,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Fast</p><div class="row" id="fs"><button data-f="off">Off</button><button data-f="on">On</button></div><p>Overkill</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.14</div>
+<p id="err"></p><div id="ver">v0.15</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -80,15 +80,34 @@ function micAgc(){
   mg.gain.setTargetAtTime(Math.min(25,Math.max(1,.15/lvlPre)),ac.currentTime,.2);
   lvlPost=r*mg.gain.value;
 }
+let MS,msrc,fixing=false;
+async function connectMic(){
+  const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
+  if(msrc){try{msrc.disconnect()}catch(e){}}
+  MS=st;msrc=ac.createMediaStreamSource(st);
+  if(!an0){an0=ac.createAnalyser();an0.fftSize=2048;mg=ac.createGain();an=ac.createAnalyser();an.fftSize=2048;mg.connect(an);buf=new Float32Array(2048);buf0=new Float32Array(2048)}
+  msrc.connect(an0);msrc.connect(mg);
+}
 async function initAudio(){
   if(ac)return;
   ac=new(window.AudioContext||window.webkitAudioContext)();
-  try{
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:true}});
-    const src=ac.createMediaStreamSource(st);an0=ac.createAnalyser();an0.fftSize=2048;src.connect(an0);
-    mg=ac.createGain();src.connect(mg);an=ac.createAnalyser();an.fftSize=2048;mg.connect(an);buf=new Float32Array(2048);buf0=new Float32Array(2048);
-  }catch(e){ac.close();ac=null;throw e}
+  try{await connectMic()}catch(e){ac.close();ac=null;an0=an=mg=null;MS=msrc=null;throw e}
 }
+/* iOS suspends audio and kills the mic when the app is backgrounded: bring both back */
+async function audioFix(){
+  if(!ac||fixing)return;fixing=true;
+  try{
+    if(ac.state!=='running'){try{await ac.resume()}catch(e){}}
+    if(MS&&MS.getAudioTracks().some(t=>t.readyState==='ended'||t.muted)){try{await connectMic()}catch(e){}}
+  }finally{fixing=false}
+}
+document.addEventListener('visibilitychange',()=>{
+  if(document.visibilityState==='hidden'){
+    if(['root','melody','count','run'].includes(S.state)){stopMusic();S.state='menu';$('msg').classList.add('hide');$('menu').classList.remove('hide');try{updBest()}catch(e){}}
+  }else audioFix();
+});
+addEventListener('pageshow',audioFix);
+['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,audioFix,{passive:true}));
 function tone(f,d,type,v){
   if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);
