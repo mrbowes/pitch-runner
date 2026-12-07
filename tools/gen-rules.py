@@ -30,13 +30,13 @@ for diff in DIFF:
             total += level_max(diff, music, lv)
             row.append(total + 100)  # slack for rounding
         caps[f"{diff}-{'music' if music else 'solo'}"] = row
-        caps[f"{diff}-{'music' if music else 'solo'}-fast"] = row
 
 body = ',\n        '.join(f"'{k}': {v}" for k, v in caps.items())
 rules = f"""rules_version = '2';
 service cloud.firestore {{
   match /databases/{{database}}/documents {{
 
+    // (Fast boards reuse the normal caps; keeping the table small stays under Firestore's per-request expression limit.)
     // Highest believable score after clearing level N (index N-1) on each board.
     function caps() {{
       return {{
@@ -62,10 +62,10 @@ service cloud.firestore {{
           && incoming().level is int
           && incoming().board == board
           && incoming().ts == request.time
-          && board in caps().keys()
+          && board.matches('^(easy|medium|hard)-(music|solo)(-fast)?$')
           && incoming().level >= 1 && incoming().level <= {MAX_LEVEL}
           && incoming().score >= 1
-          && incoming().score <= caps()[board][incoming().level - 1];
+          && incoming().score <= caps()[board.replace('-fast', '')][incoming().level - 1];
       }}
 
       allow get: if true;
