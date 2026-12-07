@@ -34,8 +34,8 @@ input{font:inherit;color:var(--ink);background:#12263a;border:3px solid var(--cy
 input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #lb{background:#050a14}
 .ov.gore{background:#050a1466}.gore h1,.gore p{text-shadow:0 0 6px #000,0 0 12px #000}
-#lbl{display:grid;grid-template-columns:2em 1fr auto auto;gap:4px 10px;text-align:left;max-height:55%;overflow:auto;width:min(92%,520px)}
-#rgs{display:flex;gap:18px;align-items:center}#rgm{position:relative;width:46px;height:120px;border:3px solid var(--cyan);background:#0a1626}#rgd{position:absolute;left:50%;font-size:26px;line-height:1;transform:translate(-50%,50%);transition:bottom .08s;bottom:0}#rgb5 span{font-size:24px;opacity:.15;transition:opacity .15s}#rgb5 span.on{opacity:1}#rgn{font-size:16px;min-height:24px}#rgx{min-height:3em;max-width:520px}.wob{animation:wob .5s infinite alternate}@keyframes wob{to{transform:translateY(-4px) rotate(6deg)}}#rgb{margin:2px}#lbl .av{display:flex;align-items:center;gap:8px}#lbl small{font-size:10px;opacity:.7}#lbl canvas{width:24px;height:30px;image-rendering:pixelated;flex:none}#lbl .me{color:var(--yel)}#lbl span:nth-child(4n+3){text-align:right}.hide{display:none!important}
+#lbl{display:grid;grid-template-columns:2em auto auto auto;justify-content:center;align-items:center;gap:6px 18px;text-align:left;max-height:55%;overflow:auto;width:min(92%,520px)}
+#rgs{display:flex;gap:18px;align-items:center}#rgm{position:relative;width:46px;height:120px;border:3px solid var(--cyan);background:#0a1626}#rgd{position:absolute;left:50%;font-size:26px;line-height:1;transform:translate(-50%,50%);transition:bottom .08s;bottom:0}#rgb5 span{font-size:24px;opacity:.15;transition:opacity .15s}#rgb5 span.on{opacity:1}#rgn{font-size:16px;min-height:24px}#rgx{min-height:3em;max-width:520px}.wob{animation:wob .5s infinite alternate}@keyframes wob{to{transform:translateY(-4px) rotate(6deg)}}#rgb{margin:2px}#lbl .av{display:flex;align-items:center;gap:8px}#lbl span:nth-child(4n){text-align:right}#lbl .vc{font-size:.85em;opacity:.8}#lbl small{font-size:10px;opacity:.7}#lbl canvas{width:24px;height:30px;image-rendering:pixelated;flex:none}#lbl .me{color:var(--yel)}#lbl span:nth-child(4n+3){text-align:right}.hide{display:none!important}
 #menu{gap:5px}#menu button{padding:5px 9px}#menu p{margin:0}
 @media (max-height:450px){h1{font-size:min(4.2vw,7vh)}#pv{width:36px;height:45px}.cp input{height:20px}#nm{padding:3px 8px}#menu button{padding:3px 8px}}
 </style></head><body>
@@ -51,7 +51,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Fast</p><div class="row" id="fs"><button data-f="off">Off</button><button data-f="on">On</button></div><p>Overkill</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.15</div>
+<p id="err"></p><div id="ver">v0.16</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -257,7 +257,13 @@ async function showBoard(id){
   $('lbs').textContent='Loading...';
   try{
     const rows=await LB.top(id);$('lbs').textContent=rows.length?'':'No scores yet. Be the first.';
-    rows.forEach((r,i)=>[i+1,r.name,r.score,'L'+r.level].forEach((v,k)=>{const e=document.createElement('span');if(k===1){e.className='av';e.appendChild(avatar(r.ch));const n=document.createElement('span');n.textContent=v;if(VOICES[r.v]){const q=document.createElement('small');q.textContent=r.v[0].toUpperCase()+r.v.slice(1)+' '+VOICES[r.v].r;n.appendChild(document.createElement('br'));n.appendChild(q)}e.appendChild(n)}else e.textContent=v;if(r.me)e.classList.add('me');list.appendChild(e)}));
+    rows.forEach((r,i)=>{
+      const mk=(c,t)=>{const e=document.createElement('span');if(c)e.className=c;if(t!=null)e.textContent=t;if(r.me)e.classList.add('me');list.appendChild(e);return e};
+      mk('',i+1);
+      const a=mk('av');a.appendChild(avatar(r.ch));const n=document.createElement('span');n.textContent=r.name;a.appendChild(n);
+      const vc=VOICES[r.v];mk('vc',vc?r.v[0].toUpperCase()+r.v.slice(1)+' '+vc.r:'');
+      const sc=mk('',r.score);const lv=document.createElement('small');lv.textContent='Level '+r.level;sc.appendChild(document.createElement('br'));sc.appendChild(lv);
+    });
   }catch(e){$('lbs').textContent='Could not load scores ('+((e&&e.code)||'error')+').'}
 }
 /* sim */
