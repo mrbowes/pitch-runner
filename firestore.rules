@@ -50,9 +50,11 @@ service cloud.firestore {
       // One entry per anonymous user and player name, per board.
       allow create: if request.auth != null && mine() && shapeOk();
 
-      // Scores only go up, levels never go down, and at most one write per 15 seconds.
+      // Scores only go up (or an older entry without a voice may be re-saved once to add it),
+      // levels never go down, and at most one write per 15 seconds.
       allow update: if request.auth != null && mine() && shapeOk()
-        && incoming().score > resource.data.score
+        && (incoming().score > resource.data.score
+            || (incoming().score == resource.data.score && !('v' in resource.data) && 'v' in incoming()))
         && incoming().level >= resource.data.level
         && request.time >= resource.data.ts + duration.value(15, 's');
 
