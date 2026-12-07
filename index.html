@@ -51,11 +51,11 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Fast</p><div class="row" id="fs"><button data-f="off">Off</button><button data-f="on">On</button></div><p>Overkill</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.12</div>
+<p id="err"></p><div id="ver">v0.13</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
-<p id="rgx"></p><div class="row"><button class="go" id="rgk">Start</button><button id="rgu" class="hide">Use it</button><button id="rgc">Close</button></div></div>
+<p id="rgx"></p><div class="row"><button class="go hide" id="rgnx">Next</button><button class="go" id="rgk">Start</button><button id="rgu" class="hide">Use it</button><button id="rgc">Close</button></div></div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
 <div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>
 </div>
@@ -664,19 +664,23 @@ const RSTEPS=[
  {k:'high',t:'Now your HIGHEST, squeakiest "pooo"',s:'A tiny mouse who has seen things.'}];
 const RVERD={bass:'BASS: your poos could shake the foundations.',baritone:'BARITONE: a smooth, dignified poo.',tenor:'TENOR: a heroic, heroic poo.',alto:'ALTO: a warm and velvety poo.',mezzo:'MEZZO: a poo of operatic proportions.',soprano:'SOPRANO: a poo only dogs can hear.'};
 const RREACT=['Magnificent.','A poo for the ages.','The crowd is moved.','Truly a poo.','Noted. Beautifully noted.'];
-function rgShow(){const st=RSTEPS[RG.step];$('rgh').textContent='💩 What range am I?';$('rgp').innerHTML='<b>Step '+(RG.step+1)+' of 3</b><br>'+st.t+'<br>'+st.s;$('rgx').textContent='';RG.buf=[];RG.quiet=0;rgBar(0);$('rgn').textContent=' '}
+function rgShow(){RG.armed=false;RG.sil=0;$('rgnx').classList.add('hide');const st=RSTEPS[RG.step];$('rgh').textContent='💩 What range am I?';$('rgp').innerHTML='<b>Step '+(RG.step+1)+' of 3</b><br>'+st.t+'<br>'+st.s;$('rgx').textContent='';RG.buf=[];RG.quiet=0;rgBar(0);$('rgn').textContent=' '}
 function rgBar(n){document.querySelectorAll('#rgb5 span').forEach((e,i)=>e.classList.toggle('on',i<n))}
 function rgMove(m){const pct=Math.max(0,Math.min(1,(m-36)/48))*100;$('rgd').style.bottom=pct+'%';$('rgd').classList.toggle('wob',m!=null)}
 function rgTick(){
   if(RG.done)return;
   const m=S.m;
+  if(RG.wait)return;
+  if(!RG.armed){if(m==null){RG.sil++;if(RG.sil>=15){RG.armed=true;$('rgx').textContent='Go ahead, poo!'}else if(RG.sil===1)$('rgx').textContent='Take a breath first...'}else{RG.sil=0;$('rgx').textContent='Stop pooing, take a breath first...';rgMove(m)}return}
   if(m!=null){RG.quiet=0;RG.buf.push(m);rgMove(m);$('rgn').textContent=nn(Math.round(m));rgBar(Math.min(5,Math.floor(RG.buf.length/4)));$('rgx').textContent='';
     if(RG.buf.length>=20){const a=RG.buf.slice().sort((x,y)=>x-y);RG.res.push(a[a.length>>1]);RG.done=true;$('rgx').textContent=RREACT[Math.floor(Math.random()*RREACT.length)];
-      setTimeout(()=>{RG.done=false;RG.step++;if(RG.step>=3)rgResult();else rgShow()},1100)}}
+      RG.wait=true;$('rgnx').textContent=RG.step>=2?'See my results':'Next: '+(RG.step===0?'deepest':'highest')+' poo';$('rgnx').classList.remove('hide');$('rgd').classList.remove('wob')}}
   else{RG.quiet++;$('rgd').classList.remove('wob');if(RG.quiet===1&&RG.buf.length<20&&RG.buf.length>0){}
     if(RG.quiet===200)$('rgx').textContent='I cannot hear you! Get closer to the mic. The poo is waiting.'}
 }
+$('rgnx').onclick=()=>{RG.wait=false;RG.done=false;RG.step++;if(RG.step>=3)rgResult();else rgShow()};
 function rgResult(){
+  $('rgnx').classList.add('hide');
   clearInterval(RG.tm);RG.tm=null;
   const [mid,low,high]=RG.res,lo=Math.min(...RG.res),hi=Math.max(...RG.res),est=.7*((lo+hi)/2)+.3*(mid+8);
   let best='baritone',bd=99;for(const k in VOICES){const c=(VOICES[k].lo+VOICES[k].hi)/2,d=Math.abs(c-est);if(d<bd){bd=d;best=k}}
@@ -687,11 +691,11 @@ function rgResult(){
 async function rgStart(){
   $('rgx').textContent='';
   try{await initAudio();if(ac.state==='suspended')await ac.resume()}catch(e){$('rgx').textContent='Mic error ('+(e&&e.name||'unknown')+'). Allow the mic and try again.';return}
-  RG.step=0;RG.res=[];RG.done=false;$('rgu').classList.add('hide');$('rgk').textContent='Restart';rgShow();clearInterval(RG.tm);RG.tm=setInterval(rgTick,30);
+  RG.step=0;RG.res=[];RG.done=false;RG.wait=false;$('rgu').classList.add('hide');$('rgk').textContent='Restart';rgShow();clearInterval(RG.tm);RG.tm=setInterval(rgTick,30);
 }
 $('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('hide');RG.step=0;$('rgh').textContent='💩 What range am I?';$('rgp').innerHTML='Let us find your voice type the scientific way.<br>You will say "POOOO" three times: normal, deep, and high.';$('rgk').textContent='Start';$('rgu').classList.add('hide');$('rgx').textContent='';rgBar(0);$('rgn').textContent=' '};
 $('rgk').onclick=rgStart;
-$('rgc').onclick=()=>{clearInterval(RG.tm);RG.tm=null;RG.done=true;$('rg').classList.add('hide');$('menu').classList.remove('hide')};
+$('rgc').onclick=()=>{$('rgnx').classList.add('hide');clearInterval(RG.tm);RG.tm=null;RG.done=true;$('rg').classList.add('hide');$('menu').classList.remove('hide')};
 $('rgu').onclick=()=>{const b=document.querySelector('#vc button[data-v="'+RG.pick+'"]');if(b)b.click();$('rgc').onclick()};
 $('go').onclick=async()=>{
   $('err').textContent='';
