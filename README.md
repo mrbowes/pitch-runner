@@ -1,6 +1,6 @@
 # Vox Runner
 
-A voice-training game in a rainy, neon-noir pixel-art city. Sing into your mic to jump over and duck under obstacles. Each barrier is a musical interval from the level's root note, so you practice hitting notes in tune.
+A voice navigation game where you sing into your mic to jump over and duck under obstacles. Each barrier is a musical interval from the level's root note.
 
 It's a single `index.html` file with no build step and no dependencies.
 
