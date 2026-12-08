@@ -50,7 +50,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 
 #tg button:not(.on){opacity:.55}
 .hop{animation:hop .25s}@keyframes hop{50%{transform:translateY(-8px) scale(1.06)}}
-#menu .pn{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;background:rgba(5,9,20,.82);border:2px solid #ff2e97;box-shadow:0 0 14px #ff2e9766;padding:10px 14px;max-width:100%}
+#menu .pn{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;max-width:100%}
 #menu #rgb{background:none;border:0;font-style:italic;opacity:.8;text-decoration:underline;padding:2px 6px;font-size:.9em}
 #nr{flex-wrap:nowrap;gap:10px;align-items:center}.nmc{display:flex;flex-direction:column;gap:4px;align-items:flex-start}#ph{font-size:.65em;opacity:.65;max-width:15em}
 .tgi{display:flex;flex-direction:column;align-items:center;gap:2px}.tgi small{font-size:.6em;opacity:.65}
@@ -58,8 +58,9 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #bs{white-space:pre-line;text-align:center;line-height:1.5}
 #act{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}#menu #go{font-size:1.3em;padding:10px 30px}#menu #lbb{font-size:.85em}
 #pv{width:48px;height:60px}
-@media (orientation:portrait){#menu .pn{gap:12px;padding:16px 14px;width:min(100%,520px)}#act{flex-direction:column;gap:10px}#menu #go{padding:14px 56px}#pv{width:60px;height:75px}}
-@media (max-height:450px){#menu .pn{gap:4px;padding:6px 10px}#pv{width:40px;height:50px}#ph{display:none}.tgi small{display:none}#menu #go{padding:6px 22px}}
+@media (orientation:portrait){#menu .pn{gap:12px;padding:6px 0;width:min(100%,520px)}#act{flex-direction:column;gap:10px}#menu #go{padding:14px 56px}#pv{width:60px;height:75px}}
+@media (max-height:450px){#menu .pn{gap:4px;padding:0}#pv{width:40px;height:50px}#ph{display:none}.tgi small{display:none}#menu #go{padding:6px 22px}}
+.ic{width:33px;height:auto;image-rendering:pixelated;flex:none}#icF{width:40px}#icB{width:30px}#tg p.mi{filter:none}.ic.mi{filter:drop-shadow(0 0 3px #00e5ff)}
 </style></head><body>
 <div id="rot">Rotate your phone sideways for a bigger game</div>
 <div id="wrap">
@@ -72,16 +73,16 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="row" id="nr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><small id="ph">tap your runner to change the look</small></div></div>
 <div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
 <div class="row" id="tg">
-<div class="tgi"><div class="row"><p class="mi" aria-label="Music">🎵</p><div class="row" id="mu"><button data-m="on" aria-pressed="true">On</button></div></div><small>Music</small></div>
-<div class="tgi"><div class="row"><p aria-label="Fast">🏃💨</p><div class="row" id="fs"><button data-f="on" aria-pressed="false">On</button></div></div><small>Fast</small></div>
-<div class="tgi"><div class="row"><p aria-label="Overkill">🩸</p><div class="row" id="bl"><button data-b="on" aria-pressed="false">On</button></div></div><small>Overkill</small></div>
+<div class="tgi"><div class="row"><canvas class="ic mi" id="icM" width="10" height="10" role="img" aria-label="Music"></canvas><div class="row" id="mu"><button data-m="on" aria-pressed="true">On</button></div></div><small>Music</small></div>
+<div class="tgi"><div class="row"><canvas class="ic" id="icF" width="12" height="10" role="img" aria-label="Fast"></canvas><div class="row" id="fs"><button data-f="on" aria-pressed="false">On</button></div></div><small>Fast</small></div>
+<div class="tgi"><div class="row"><canvas class="ic" id="icB" width="9" height="10" role="img" aria-label="Overkill"></canvas><div class="row" id="bl"><button data-b="on" aria-pressed="false">On</button></div></div><small>Overkill</small></div>
 </div>
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.26</div>
+<p id="err"></p><div id="ver">v0.27</div>
 </div>
-<div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
+<div id="rg" class="ov hide"><h1 id="rgh">💩 What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
 <p id="rgx"></p><div class="row"><button class="go hide" id="rgnx">Next</button><button class="go" id="rgk">Start</button><button id="rgu" class="hide">Use it</button><button id="rgc">Close</button></div></div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
@@ -704,6 +705,14 @@ sel('vc','v','voice');
 addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';updBest();
   document.querySelectorAll('#mu button').forEach(x=>{x.classList.toggle('on',S.music==='on');x.setAttribute('aria-pressed',S.music==='on')});
   if(S.music==='off')stopMusic();else if(S.state==='run'&&S.ph==='cruise')startMusic(true)});
+
+/* pixel icons */
+const ICONS={
+ icM:{c:{'#':'#00e5ff','w':'#e8ffff','s':'#0090a8'},r:['....####..','....#ww##.','....#.s.##','....#...s#','....#.....','....#.....','..###.....','.#####....','.#www#....','..###.....']},
+ icF:{c:{'h':'#ffd0a0','b':'#ffb347','p':'#ff2e97','l':'#e8ffff','m':'#7cffe8'},r:['......hh....','......hhh...','......hh....','.....bbbb...','mm..bbbbbb..','.ll.bbbb.b..','ll...bbb....','m...bb.pp...','...bb...pp..','..bb.....pp.']},
+ icB:{c:{'r':'#e0102a','w':'#ff9aa8','d':'#8a0b14'},r:['....r....','....r....','...rrr...','...rrr...','..rrrrr..','.rrwrrrr.','.rwrrrrr.','.rrrrrrd.','..rrrrd..','...ddd...']}
+};
+for(const id in ICONS){const c=$(id),x=c.getContext('2d'),I=ICONS[id];I.r.forEach((row,j)=>{for(let i=0;i<row.length;i++){const k=I.c[row[i]];if(k){x.fillStyle=k;x.fillRect(i,j,1,1)}}})}
 function tog(id,key){const b=$(id).querySelector('button'),upd=()=>{b.classList.toggle('on',S[key]==='on');b.setAttribute('aria-pressed',S[key]==='on')};b.onclick=()=>{S[key]=S[key]==='on'?'off':'on';upd()};upd()}
 sel('df','d','diff');tog('mu','music');tog('bl','bloody');tog('fs','fast');
 $('fs').addEventListener('click',()=>{try{localStorage.setItem('pr.fast',S.fast)}catch(e){}updBest()});
@@ -719,7 +728,7 @@ const RSTEPS=[
  {k:'high',t:'Now your HIGHEST, squeakiest "pooo"',s:'A tiny mouse who has seen things.'}];
 const RVERD={bass:'BASS: your poos could shake the foundations.',baritone:'BARITONE: a smooth, dignified poo.',tenor:'TENOR: a heroic, heroic poo.',alto:'ALTO: a warm and velvety poo.',mezzo:'MEZZO: a poo of operatic proportions.',soprano:'SOPRANO: a poo only dogs can hear.'};
 const RREACT=['Magnificent.','A poo for the ages.','The crowd is moved.','Truly a poo.','Noted. Beautifully noted.'];
-function rgShow(){RG.armed=false;RG.sil=0;$('rgnx').classList.add('hide');const st=RSTEPS[RG.step];$('rgh').textContent='💩 What range am I?';$('rgp').innerHTML='<b>Step '+(RG.step+1)+' of 3</b><br>'+st.t+'<br>'+st.s;$('rgx').textContent='';RG.buf=[];RG.quiet=0;rgBar(0);$('rgn').textContent=' '}
+function rgShow(){RG.armed=false;RG.sil=0;$('rgnx').classList.add('hide');const st=RSTEPS[RG.step];$('rgh').textContent='💩 What\'s my range?';$('rgp').innerHTML='<b>Step '+(RG.step+1)+' of 3</b><br>'+st.t+'<br>'+st.s;$('rgx').textContent='';RG.buf=[];RG.quiet=0;rgBar(0);$('rgn').textContent=' '}
 function rgBar(n){document.querySelectorAll('#rgb5 span').forEach((e,i)=>e.classList.toggle('on',i<n))}
 function rgMove(m){const pct=Math.max(0,Math.min(1,(m-36)/48))*100;$('rgd').style.bottom=pct+'%';$('rgd').classList.toggle('wob',m!=null)}
 function rgTick(){
@@ -748,7 +757,7 @@ async function rgStart(){
   try{await initAudio();if(ac.state==='suspended')await ac.resume()}catch(e){$('rgx').textContent='Mic error ('+(e&&e.name||'unknown')+'). Allow the mic and try again.';return}
   RG.step=0;RG.res=[];RG.done=false;RG.wait=false;$('rgu').classList.add('hide');$('rgk').textContent='Restart';rgShow();clearInterval(RG.tm);RG.tm=setInterval(rgTick,30);
 }
-$('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('hide');RG.step=0;$('rgh').textContent='💩 What range am I?';$('rgp').innerHTML='Let us find your voice type the scientific way.<br>You will say "POOOO" three times: normal, deep, and high.';$('rgk').textContent='Start';$('rgu').classList.add('hide');$('rgx').textContent='';rgBar(0);$('rgn').textContent=' '};
+$('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('hide');RG.step=0;$('rgh').textContent='💩 What\'s my range?';$('rgp').innerHTML='Let us find your voice type the scientific way.<br>You will say "POOOO" three times: normal, deep, and high.';$('rgk').textContent='Start';$('rgu').classList.add('hide');$('rgx').textContent='';rgBar(0);$('rgn').textContent=' '};
 $('rgk').onclick=rgStart;
 $('rgc').onclick=()=>{$('rgnx').classList.add('hide');clearInterval(RG.tm);RG.tm=null;RG.done=true;$('rg').classList.add('hide');$('menu').classList.remove('hide')};
 $('rgu').onclick=()=>{const b=document.querySelector('#vc button[data-v="'+RG.pick+'"]');if(b)b.click();$('rgc').onclick()};
