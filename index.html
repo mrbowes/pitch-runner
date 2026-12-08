@@ -20,7 +20,7 @@ input{-webkit-user-select:text;user-select:text}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #wrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px)}
 .ov{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;background:#050a14e6;text-align:center;padding:10px;font-size:clamp(6px,min(1.5vw,1.95vh),12px);line-height:1.5}
-.ov p{margin:0}
+.ov p{margin:0}#hw{display:flex;flex-direction:column;gap:8px;max-width:30em;text-align:left}#hw b{color:#ffd319}#hn{cursor:pointer;font-size:.8em}#hc{width:1.2em;height:1.2em;vertical-align:middle;accent-color:#00e5ff}
 h1{font-size:clamp(14px,4.2vw,38px);margin:0;color:var(--cyan);text-shadow:3px 3px 0 var(--pink)}
 #chr{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}#pv{cursor:pointer;width:72px;height:90px;image-rendering:pixelated;background:#12263a;border:3px solid var(--cyan)}.cp{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px}.cp input{width:34px;height:28px;padding:0;border:2px solid var(--cyan);background:none}
 #ver{position:absolute;right:10px;bottom:6px;font-size:8px;opacity:.6}
@@ -39,7 +39,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #menu{gap:5px}#menu button{padding:5px 9px}#menu p{margin:0}
 @media (max-height:450px){h1{font-size:min(4.2vw,7vh)}#pv{width:48px;height:60px}#nm{padding:3px 8px}#menu button{padding:3px 8px}}
 @media (orientation:portrait){
-#menu,#lb,#rg{position:fixed;inset:0;z-index:60;background:#050914;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));gap:14px;font-size:max(12px,3.4vw)}
+#menu,#lb,#rg,#how{position:fixed;inset:0;z-index:60;background:#050914;overflow-y:auto;padding:max(14px,env(safe-area-inset-top)) 12px max(14px,env(safe-area-inset-bottom));gap:14px;font-size:max(12px,3.4vw)}
 #menu h1,#lb h1,#rg h1{font-size:max(22px,8vw)}
 #menu button,#lb button,#rg button{padding:9px 12px}
 #nm{padding:9px 10px}
@@ -83,11 +83,19 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.30</div>
+<p id="err"></p><div id="ver">v0.31</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
 <p id="rgx"></p><div class="row"><button class="go hide" id="rgnx">Next</button><button class="go" id="rgk">Start</button><button id="rgu" class="hide">Use it</button><button id="rgc">Close</button></div></div>
+<div id="how" class="ov hide"><h1>HOW TO PLAY</h1>
+<div id="hw"><p>1. LISTEN for the <b>root note</b>. That's home base.</p>
+<p>2. SING a note <b>higher</b> to jump, or <b>lower</b> to duck.</p>
+<p>3. HOLD it steady for a quarter second.</p>
+<p>4. In Music mode, hear the melody, then sing it back to clear the barriers.</p>
+<p>Easy shows the note names. Sing out loud, and keep going!</p></div>
+<label id="hn"><input type="checkbox" id="hc"> Don't show this again</label>
+<div class="row"><button class="go" id="hg">Let's go</button><button id="hb">Back</button></div></div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
 <div id="lb" class="ov hide"><h1>Leaderboard</h1><p id="lbt"></p><div id="lbl"></div><p id="lbs"></p><button class="go" id="lbx">Close</button></div>
 </div>
@@ -98,7 +106,7 @@ const SC={major:[0,2,4,5,7,9,11],minor:[0,2,3,5,7,8,10]};
 const VOICES={soprano:{lo:60,hi:84,r:'C4-C6'},mezzo:{lo:57,hi:81,r:'A3-A5'},alto:{lo:53,hi:77,r:'F3-F5'},tenor:{lo:48,hi:72,r:'C3-C5'},baritone:{lo:45,hi:69,r:'A2-A4'},bass:{lo:40,hi:64,r:'E2-E4'}};
 const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp:1.5}};
 const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mode: tune here */
-const S={voice:'baritone',diff:'medium',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
+const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
 let ac,an,buf;
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
@@ -765,13 +773,19 @@ $('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('
 $('rgk').onclick=rgStart;
 $('rgc').onclick=()=>{$('rgnx').classList.add('hide');clearInterval(RG.tm);RG.tm=null;RG.done=true;$('rg').classList.add('hide');$('menu').classList.remove('hide')};
 $('rgu').onclick=()=>{const b=document.querySelector('#vc button[data-v="'+RG.pick+'"]');if(b)b.click();$('rgc').onclick()};
-$('go').onclick=async()=>{
+const startRun=async()=>{
   $('err').textContent='';
   try{await initAudio();if(ac.state==='suspended')await ac.resume()}
   catch(e){$('err').textContent='Mic error ('+(e&&e.name||'unknown')+'): '+(e&&e.name==='NotAllowedError'?'access was denied. Allow the mic in your browser, or download the file and open it locally.':e&&e.name==='NotFoundError'?'no microphone was found.':'could not start the mic.');return}
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
-  S.level=1;S.key=null;S.score=0;begin(false);
+  S.level=1;S.key=null;S.score=0;$('how').classList.add('hide');begin(false);
 };
+$('go').onclick=()=>{
+  if(lsGet('pr.intro')){startRun();return}
+  $('hc').checked=false;$('err').textContent='';$('menu').classList.add('hide');$('how').classList.remove('hide');
+};
+$('hg').onclick=()=>{if($('hc').checked)lsSet('pr.intro','1');startRun().then(()=>{if(S.state==='menu'){$('how').classList.add('hide');$('menu').classList.remove('hide')}})};
+$('hb').onclick=()=>{$('how').classList.add('hide');$('menu').classList.remove('hide')};
 addEventListener('visibilitychange',()=>{try{if(document.visibilityState==='visible'&&S.state!=='menu'&&navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}});
 $('mb').onclick=()=>{if(S.state==='fail'){S.level=1;S.key=null;S.score=0}else S.level++;begin(false)};
 $('mm').onclick=()=>{stopMusic();goreClear();updBest();$('msg').classList.add('hide');$('menu').classList.remove('hide');S.state='menu'};
