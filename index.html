@@ -47,23 +47,39 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #lbl{width:100%;max-width:520px}
 }
 #tg{flex-wrap:nowrap;gap:6px;align-items:center}#tg .row{flex-wrap:nowrap;gap:3px}#tg p{font-size:1.3em;white-space:nowrap}#menu #tg button{padding:7px 6px}
-#vc{display:contents}#vrow{align-items:center}
-#tg button:not(.on){opacity:.55}#tg p:first-child{filter:brightness(2.2) saturate(1.6) drop-shadow(0 0 3px #3ff)}
+
+#tg button:not(.on){opacity:.55}
 .hop{animation:hop .25s}@keyframes hop{50%{transform:translateY(-8px) scale(1.06)}}
+#menu .pn{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;background:rgba(5,9,20,.82);border:2px solid #ff2e97;box-shadow:0 0 14px #ff2e9766;padding:10px 14px;max-width:100%}
+#menu #rgb{background:none;border:0;font-style:italic;opacity:.8;text-decoration:underline;padding:2px 6px;font-size:.9em}
+#nr{flex-wrap:nowrap;gap:10px;align-items:center}.nmc{display:flex;flex-direction:column;gap:4px;align-items:flex-start}#ph{font-size:.65em;opacity:.65;max-width:15em}
+.tgi{display:flex;flex-direction:column;align-items:center;gap:2px}.tgi small{font-size:.6em;opacity:.65}
+#tg{gap:12px}#tg p.mi{filter:brightness(2.2) saturate(1.6) drop-shadow(0 0 3px #3ff)}
+#bs{white-space:pre-line;text-align:center;line-height:1.5}
+#act{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:center}#menu #go{font-size:1.3em;padding:10px 30px}#menu #lbb{font-size:.85em}
+#pv{width:48px;height:60px}
+@media (orientation:portrait){#menu .pn{gap:12px;padding:16px 14px;width:min(100%,520px)}#act{flex-direction:column;gap:10px}#menu #go{padding:14px 56px}#pv{width:60px;height:75px}}
+@media (max-height:450px){#menu .pn{gap:4px;padding:6px 10px}#pv{width:40px;height:50px}#ph{display:none}.tgi small{display:none}#menu #go{padding:6px 22px}}
 </style></head><body>
 <div id="rot">Rotate your phone sideways for a bigger game</div>
 <div id="wrap">
 <canvas id="c" width="320" height="200"></canvas>
 <div id="menu" class="ov">
 <h1>VOX RUNNER</h1>
-<div class="row" id="vrow"><div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><button id="rgb" title="What's my range?" aria-label="What's my range?">What's my range?</button></div>
-<div class="row"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div>
-<div id="chr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas></div>
+<div class="pn">
+<div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
+<button id="rgb" title="What's my range?" aria-label="What's my range?">What's my range?</button>
+<div class="row" id="nr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><small id="ph">tap your runner to change the look</small></div></div>
 <div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
-<div class="row" id="tg"><p title="Music" aria-label="Music">🎵</p><div class="row" id="mu"><button data-m="on" aria-pressed="true">On</button></div><p title="Fast" aria-label="Fast">🏃💨</p><div class="row" id="fs"><button data-f="on" aria-pressed="false">On</button></div><p title="Overkill" aria-label="Overkill">🩸</p><div class="row" id="bl"><button data-b="on" aria-pressed="false">On</button></div></div>
+<div class="row" id="tg">
+<div class="tgi"><div class="row"><p class="mi" aria-label="Music">🎵</p><div class="row" id="mu"><button data-m="on" aria-pressed="true">On</button></div></div><small>Music</small></div>
+<div class="tgi"><div class="row"><p aria-label="Fast">🏃💨</p><div class="row" id="fs"><button data-f="on" aria-pressed="false">On</button></div></div><small>Fast</small></div>
+<div class="tgi"><div class="row"><p aria-label="Overkill">🩸</p><div class="row" id="bl"><button data-b="on" aria-pressed="false">On</button></div></div><small>Overkill</small></div>
+</div>
 <p id="bs"></p>
-<div class="row"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
-<p id="err"></p><div id="ver">v0.25</div>
+<div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
+</div>
+<p id="err"></p><div id="ver">v0.26</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -249,7 +265,7 @@ const playerName=()=>($('nm').value.replace(/[^A-Za-z0-9 ._-]/g,'').trim().slice
 const lead={};
 function updBest(){
   const id=menuBid(),nk=id+'.'+playerName().toLowerCase(),ok=window.LB&&LB.ok,b=best(id),l=lead[id],now=Date.now();
-  $('bs').textContent='Your best: '+b.score+(ok?' - High score: '+(l&&l.row?l.row.score+' ('+l.row.name+')':'none yet'):'');
+  $('bs').textContent='Your best: '+b.score+(ok?'\nHigh score: '+(l&&l.row?l.row.score+' ('+l.row.name+')':'none yet'):'');
   if(!ok)return;
   if(!l||now-l.t>30000){lead[id]={t:now,row:l&&l.row};LB.top(id).then(r=>{lead[id]={t:Date.now(),row:r[0]||null};if(menuBid()===id)updBest()}).catch(()=>{})}
   const m=mine[nk];
@@ -681,7 +697,8 @@ function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRow
 {const hx=(h,sa,l)=>{sa/=100;l/=100;const k=n=>(n+h/30)%12,a=sa*Math.min(l,1-l),f=n=>Math.round(255*(l-a*Math.max(-1,Math.min(k(n)-3,Math.min(9-k(n),1))))).toString(16).padStart(2,'0');return '#'+f(0)+f(8)+f(4)},pk=a=>a[Math.random()*a.length|0],r=(a,b)=>a+Math.random()*(b-a);
   const SKIN=['#ffdcb8','#f2c9a0','#e0ac7e','#c68642','#a0693a','#8d5524','#5c3a21'],HAIR=['#1c1c1c','#3b2414','#5a3318','#c8a23a','#e05a2a','#ffb347','#9a9a9a','#ff2e97','#00e5ff','#7cffb2','#b980ff'];
   const rnd=()=>{CH.s=pk(SKIN);CH.h=pk(HAIR);CH.b=hx(r(0,360),r(45,95),r(35,65));CH.p=hx(r(0,360),r(20,80),r(15,45));CH.w=hx(r(0,360),r(60,100),r(45,75));applyCH();pvDraw()};
-  $('pv').addEventListener('click',()=>{rnd();const c=$('pv');c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop')});
+  try{if(localStorage.getItem('pr.seen'))$('ph').remove()}catch(e){}
+  $('pv').addEventListener('click',()=>{rnd();try{localStorage.setItem('pr.seen','1')}catch(e){}if($('ph'))$('ph').remove();const c=$('pv');c.classList.remove('hop');void c.offsetWidth;c.classList.add('hop')});
   pvDraw()}
 sel('vc','v','voice');
 addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';updBest();
