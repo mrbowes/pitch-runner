@@ -48,20 +48,21 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 }
 #tg{flex-wrap:nowrap;gap:6px;align-items:center}#tg .row{flex-wrap:nowrap;gap:3px}#tg p{font-size:1.3em;white-space:nowrap}#menu #tg button{padding:7px 6px}
 #vc{display:contents}#vrow{align-items:center}
+#tg button:not(.on){opacity:.55}#tg p:first-child{filter:brightness(2.2) saturate(1.6) drop-shadow(0 0 3px #3ff)}
 </style></head><body>
 <div id="rot">Rotate your phone sideways for a bigger game</div>
 <div id="wrap">
 <canvas id="c" width="320" height="200"></canvas>
 <div id="menu" class="ov">
 <h1>TONE RUNNER</h1>
-<div class="row" id="vrow"><div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><button id="rgb" title="What range am I?" aria-label="What range am I?">?</button></div>
+<div class="row" id="vrow"><div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><button id="rgb" title="What's my range?" aria-label="What's my range?">What's my range?</button></div>
 <div class="row"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div>
 <div id="chr"><canvas id="pv" width="12" height="15"></canvas><div class="row" id="cps"></div></div>
 <div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
-<div class="row" id="tg"><p title="Music" aria-label="Music">🎵</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p title="Fast" aria-label="Fast">🏃💨</p><div class="row" id="fs"><button data-f="on">On</button><button data-f="off">Off</button></div><p title="Overkill" aria-label="Overkill">🩸</p><div class="row" id="bl"><button data-b="on">On</button><button data-b="off">Off</button></div></div>
+<div class="row" id="tg"><p title="Music" aria-label="Music">🎵</p><div class="row" id="mu"><button data-m="on" aria-pressed="true">On</button></div><p title="Fast" aria-label="Fast">🏃💨</p><div class="row" id="fs"><button data-f="on" aria-pressed="false">On</button></div><p title="Overkill" aria-label="Overkill">🩸</p><div class="row" id="bl"><button data-b="on" aria-pressed="false">On</button></div></div>
 <p id="bs"></p>
 <div class="row"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
-<p id="err"></p><div id="ver">v0.22</div>
+<p id="err"></p><div id="ver">v0.23</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -682,9 +683,10 @@ function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRow
   pvDraw()}
 sel('vc','v','voice');
 addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';updBest();
-  document.querySelectorAll('#mu button').forEach(x=>x.classList.toggle('on',x.dataset.m===S.music));
+  document.querySelectorAll('#mu button').forEach(x=>{x.classList.toggle('on',S.music==='on');x.setAttribute('aria-pressed',S.music==='on')});
   if(S.music==='off')stopMusic();else if(S.state==='run'&&S.ph==='cruise')startMusic(true)});
-sel('df','d','diff');sel('mu','m','music');sel('bl','b','bloody');sel('fs','f','fast');
+function tog(id,key){const b=$(id).querySelector('button'),upd=()=>{b.classList.toggle('on',S[key]==='on');b.setAttribute('aria-pressed',S[key]==='on')};b.onclick=()=>{S[key]=S[key]==='on'?'off':'on';upd()};upd()}
+sel('df','d','diff');tog('mu','music');tog('bl','bloody');tog('fs','fast');
 $('fs').addEventListener('click',()=>{try{localStorage.setItem('pr.fast',S.fast)}catch(e){}updBest()});
 $('nm').value=lsGet('pr.name')||'';$('nm').addEventListener('input',()=>{lsSet('pr.name',$('nm').value);updBest()});
 $('df').addEventListener('click',updBest);$('mu').addEventListener('click',updBest);updBest();
