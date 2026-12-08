@@ -52,7 +52,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 .hop{animation:hop .25s}@keyframes hop{50%{transform:translateY(-8px) scale(1.06)}}
 #menu .pn{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;max-width:100%}
 #menu #rgb{background:none;border:0;font-style:italic;opacity:.8;text-decoration:underline;padding:2px 6px;font-size:.9em}
-#nr{flex-wrap:nowrap;gap:10px;align-items:center}.nmc{display:flex;flex-direction:column;gap:4px;align-items:flex-start}#ph{font-size:.65em;opacity:.65;max-width:15em}
+#nr{flex-wrap:nowrap;gap:10px;align-items:center}.nmc{display:flex;align-items:center}#ph{font-size:.65em;opacity:.65;text-align:center}
 .tgi{display:flex;flex-direction:column;align-items:center;gap:2px}.tgi small{font-size:.6em;opacity:.65}
 #tg{gap:12px}#tg p.mi{filter:brightness(2.2) saturate(1.6) drop-shadow(0 0 3px #3ff)}
 #bs{white-space:pre-line;text-align:center;line-height:1.5}
@@ -72,17 +72,18 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div class="pn">
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
 <button id="rgb" title="What's my range?" aria-label="What's my range?">What's my range?</button>
-<div class="row" id="nr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><small id="ph">tap your runner to change the look</small></div></div>
+<div class="row" id="nr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
+<small id="ph">tap your runner to change the look</small>
 <div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
 <div class="row" id="tg">
 <div class="tgi"><div class="row"><canvas class="ic mi" id="icM" width="10" height="10" role="img" aria-label="Music"></canvas><div class="row" id="mu"><button data-m="on" aria-pressed="true">On</button></div></div><small>Music</small></div>
-<div class="tgi"><div class="row"><canvas class="ic" id="icF" width="12" height="10" role="img" aria-label="Fast"></canvas><div class="row" id="fs"><button data-f="on" aria-pressed="false">On</button></div></div><small>Fast</small></div>
-<div class="tgi"><div class="row"><canvas class="ic" id="icB" width="9" height="10" role="img" aria-label="Overkill"></canvas><div class="row" id="bl"><button data-b="on" aria-pressed="false">On</button></div></div><small>Overkill</small></div>
+<div class="tgi"><div class="row"><canvas class="ic" id="icF" width="12" height="10" role="img" aria-label="Fast"></canvas><div class="row" id="fs"><button data-f="on" aria-pressed="false">Off</button></div></div><small>Fast</small></div>
+<div class="tgi"><div class="row"><canvas class="ic" id="icB" width="9" height="10" role="img" aria-label="Overkill"></canvas><div class="row" id="bl"><button data-b="on" aria-pressed="false">Off</button></div></div><small>Overkill</small></div>
 </div>
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.29</div>
+<p id="err"></p><div id="ver">v0.30</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -706,7 +707,7 @@ function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRow
   pvDraw()}
 sel('vc','v','voice');
 addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';updBest();
-  document.querySelectorAll('#mu button').forEach(x=>{x.classList.toggle('on',S.music==='on');x.setAttribute('aria-pressed',S.music==='on')});
+  document.querySelectorAll('#mu button').forEach(x=>{x.classList.toggle('on',S.music==='on');x.setAttribute('aria-pressed',S.music==='on');x.textContent=S.music==='on'?'On':'Off'});
   if(S.music==='off')stopMusic();else if(S.state==='run'&&S.ph==='cruise')startMusic(true)});
 
 /* pixel icons */
@@ -716,7 +717,7 @@ const ICONS={
  icB:{c:{'r':'#e0102a','w':'#ff9aa8','d':'#8a0b14'},r:['....r....','....r....','...rrr...','...rrr...','..rrrrr..','.rrwrrrr.','.rwrrrrr.','.rrrrrrd.','..rrrrd..','...ddd...']}
 };
 for(const id in ICONS){const c=$(id),x=c.getContext('2d'),I=ICONS[id];I.r.forEach((row,j)=>{for(let i=0;i<row.length;i++){const k=I.c[row[i]];if(k){x.fillStyle=k;x.fillRect(i,j,1,1)}}})}
-function tog(id,key){const b=$(id).querySelector('button'),upd=()=>{b.classList.toggle('on',S[key]==='on');b.setAttribute('aria-pressed',S[key]==='on')};b.onclick=()=>{S[key]=S[key]==='on'?'off':'on';upd()};upd()}
+function tog(id,key){const b=$(id).querySelector('button'),upd=()=>{b.classList.toggle('on',S[key]==='on');b.setAttribute('aria-pressed',S[key]==='on');b.textContent=S[key]==='on'?'On':'Off'};b.onclick=()=>{S[key]=S[key]==='on'?'off':'on';upd()};upd()}
 sel('df','d','diff');tog('mu','music');tog('bl','bloody');tog('fs','fast');
 $('fs').addEventListener('click',()=>{try{localStorage.setItem('pr.fast',S.fast)}catch(e){}updBest()});
 $('nm').value=lsGet('pr.name')||'';$('nm').addEventListener('input',()=>{lsSet('pr.name',$('nm').value);updBest()});
