@@ -46,20 +46,21 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #pv{width:60px;height:75px}.cp input{width:42px;height:34px}
 #lbl{width:100%;max-width:520px}
 }
+#tg{flex-wrap:nowrap;gap:6px;align-items:center}#tg .row{flex-wrap:nowrap;gap:3px}#tg p{font-size:1.5em}#menu #tg button{padding:7px 8px}
 </style></head><body>
 <div id="rot">Rotate your phone sideways for a bigger game</div>
 <div id="wrap">
 <canvas id="c" width="320" height="200"></canvas>
 <div id="menu" class="ov">
 <h1>TONE RUNNER</h1>
-<div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><div class="row"><p id="vr"></p><button id="rgb">💩 What range am I?</button></div>
+<div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div><div class="row"><button id="rgb">What range am I?</button></div>
 <div class="row"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"><button id="lbb">Leaderboard</button></div>
 <div id="chr"><canvas id="pv" width="12" height="15"></canvas><div class="row" id="cps"></div></div>
 <div class="row" id="df"><button data-d="easy">Easy</button><button data-d="medium">Medium</button><button data-d="hard">Hard</button></div>
-<div class="row"><p>Music</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p>Fast</p><div class="row" id="fs"><button data-f="off">Off</button><button data-f="on">On</button></div><p>Overkill</p><div class="row" id="bl"><button data-b="off">Off</button><button data-b="on">On</button></div></div>
+<div class="row" id="tg"><p title="Music" aria-label="Music">🎵</p><div class="row" id="mu"><button data-m="on">On</button><button data-m="off">Off</button></div><p title="Fast" aria-label="Fast">🏃</p><div class="row" id="fs"><button data-f="on">On</button><button data-f="off">Off</button></div><p title="Overkill" aria-label="Overkill">💀</p><div class="row" id="bl"><button data-b="on">On</button><button data-b="off">Off</button></div></div>
 <p id="bs"></p>
 <button class="go" id="go">Start</button>
-<p id="err"></p><div id="ver">v0.20</div>
+<p id="err"></p><div id="ver">v0.21</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What range am I?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -269,7 +270,7 @@ async function showBoard(id){
       const mk=(c,t)=>{const e=document.createElement('span');if(c)e.className=c;if(t!=null)e.textContent=t;if(r.me)e.classList.add('me');list.appendChild(e);return e};
       mk('',i+1);
       const a=mk('av');a.appendChild(avatar(r.ch));const n=document.createElement('span');n.textContent=r.name;
-      const vc=VOICES[r.v];if(vc){const q=document.createElement('small');q.textContent=r.v[0].toUpperCase()+r.v.slice(1)+' '+vc.r;n.appendChild(document.createElement('br'));n.appendChild(q)}
+      const vc=VOICES[r.v];if(vc){const q=document.createElement('small');q.textContent=r.v[0].toUpperCase()+r.v.slice(1);n.appendChild(document.createElement('br'));n.appendChild(q)}
       a.appendChild(n);mk('',r.score);mk('','L'+r.level);
     });
   }catch(e){$('lbs').textContent='Could not load scores ('+((e&&e.code)||'error')+').'}
@@ -678,8 +679,7 @@ function pvDraw(){const c=$('pv').getContext('2d');c.clearRect(0,0,12,15);topRow
   const d=document.createElement('label');d.className='cp';d.innerHTML=l+'<input type="color">';const i=d.querySelector('input');i.value=CH[k];
   i.addEventListener('input',()=>{CH[k]=i.value;applyCH();pvDraw()});cps.appendChild(d)});
   pvDraw()}
-const vr=()=>{$('vr').textContent=S.voice[0].toUpperCase()+S.voice.slice(1)+' range '+VOICES[S.voice].r};
-sel('vc','v','voice');vr();$('vc').addEventListener('click',vr);
+sel('vc','v','voice');
 addEventListener('keydown',e=>{if(e.key!=='m'&&e.key!=='M')return;if(e.ctrlKey||e.metaKey||e.altKey||/^(INPUT|TEXTAREA|SELECT)$/.test((e.target&&e.target.tagName)||''))return;S.music=S.music==='on'?'off':'on';updBest();
   document.querySelectorAll('#mu button').forEach(x=>x.classList.toggle('on',x.dataset.m===S.music));
   if(S.music==='off')stopMusic();else if(S.state==='run'&&S.ph==='cruise')startMusic(true)});
