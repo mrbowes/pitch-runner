@@ -83,7 +83,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.32</div>
+<p id="err"></p><div id="ver">v0.33</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -128,27 +128,48 @@ async function connectMic(){
   if(!an0){an0=ac.createAnalyser();an0.fftSize=2048;mg=ac.createGain();an=ac.createAnalyser();an.fftSize=2048;mg.connect(an);buf=new Float32Array(2048);buf0=new Float32Array(2048)}
   msrc.connect(an0);msrc.connect(mg);
 }
+function buildOut(){
+  OUT=ac.createGain();OUT.gain.value=2.2;const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=8;c.attack.value=.003;c.release.value=.15;OUT.connect(c);c.connect(ac.destination);
+}
 async function initAudio(){
   if(ac)return;
   ac=new(window.AudioContext||window.webkitAudioContext)();
   try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
-  OUT=ac.createGain();OUT.gain.value=2.2;{const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=8;c.attack.value=.003;c.release.value=.15;OUT.connect(c);c.connect(ac.destination)}
+  buildOut();
   try{await connectMic()}catch(e){ac.close();ac=null;an0=an=mg=null;MS=msrc=null;throw e}
 }
-/* iOS suspends audio and kills the mic when the app is backgrounded: bring both back */
+/* iOS suspends/interrupts audio and kills the mic when the app is backgrounded.
+   Resume if possible (with a timeout, since resume() can hang); otherwise rebuild the whole audio graph. */
+let needRebuild=false;
+const tmo=(pr,ms)=>Promise.race([pr,new Promise(r=>setTimeout(()=>r('timeout'),ms))]);
+async function rebuildAudio(){
+  const old=ac,oldMS=MS;
+  try{if(oldMS)oldMS.getTracks().forEach(t=>t.stop())}catch(e){}
+  NB=null;MU.out=null;clearInterval(MU.timer);
+  ac=new(window.AudioContext||window.webkitAudioContext)();
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  buildOut();an0=an=mg=null;MS=msrc=null;
+  await connectMic();
+  try{old&&old.close()}catch(e){}
+  needRebuild=false;
+}
 async function audioFix(){
   if(!ac||fixing)return;fixing=true;
   try{
-    if(ac.state!=='running'){try{await ac.resume()}catch(e){}}
-    if(MS&&MS.getAudioTracks().some(t=>t.readyState==='ended'||t.muted)){try{await connectMic()}catch(e){}}
+    const bad=needRebuild||ac.state!=='running'||(MS&&MS.getAudioTracks().some(t=>t.readyState==='ended'||t.muted));
+    if(!bad)return;
+    if(!needRebuild&&ac.state!=='running'){await tmo(ac.resume().catch(()=>{}),700)}
+    const trk=MS&&MS.getAudioTracks().some(t=>t.readyState==='ended'||t.muted);
+    if(needRebuild||ac.state!=='running'||trk){try{await tmo(rebuildAudio(),4000)}catch(e){}}
   }finally{fixing=false}
 }
 document.addEventListener('visibilitychange',()=>{
   if(document.visibilityState==='hidden'){
+    needRebuild=true;
     if(['root','melody','count','run'].includes(S.state)){stopMusic();S.state='menu';$('msg').classList.add('hide');$('menu').classList.remove('hide');try{updBest()}catch(e){}}
   }else audioFix();
 });
-addEventListener('pageshow',audioFix);
+addEventListener('pageshow',()=>{needRebuild=true;audioFix()});
 ['gesturestart','gesturechange','gestureend'].forEach(ev=>document.addEventListener(ev,e=>e.preventDefault()));
 ['pointerdown','touchend','keydown'].forEach(ev=>addEventListener(ev,audioFix,{passive:true}));
 function tone(f,d,type,v){
@@ -768,7 +789,7 @@ function rgResult(){
 }
 async function rgStart(){
   $('rgx').textContent='';
-  try{await initAudio();if(ac.state==='suspended')await ac.resume()}catch(e){$('rgx').textContent='Mic error ('+(e&&e.name||'unknown')+'). Allow the mic and try again.';return}
+  try{await initAudio();if(ac.state!=='running')await tmo(ac.resume().catch(()=>{}),700)}catch(e){$('rgx').textContent='Mic error ('+(e&&e.name||'unknown')+'). Allow the mic and try again.';return}
   RG.step=0;RG.res=[];RG.done=false;RG.wait=false;$('rgu').classList.add('hide');$('rgk').textContent='Restart';rgShow();clearInterval(RG.tm);RG.tm=setInterval(rgTick,30);
 }
 $('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('hide');RG.step=0;$('rgh').textContent='💩 What\'s my range?';$('rgp').innerHTML='Let us find your voice type the scientific way.<br>You will say "POOOO" three times: normal, deep, and high.';$('rgk').textContent='Start';$('rgu').classList.add('hide');$('rgx').textContent='';rgBar(0);$('rgn').textContent=' '};
@@ -777,7 +798,7 @@ $('rgc').onclick=()=>{$('rgnx').classList.add('hide');clearInterval(RG.tm);RG.tm
 $('rgu').onclick=()=>{const b=document.querySelector('#vc button[data-v="'+RG.pick+'"]');if(b)b.click();$('rgc').onclick()};
 const startRun=async()=>{
   $('err').textContent='';
-  try{await initAudio();if(ac.state==='suspended')await ac.resume()}
+  try{await initAudio();if(ac.state!=='running')await tmo(ac.resume().catch(()=>{}),700)}
   catch(e){$('err').textContent='Mic error ('+(e&&e.name||'unknown')+'): '+(e&&e.name==='NotAllowedError'?'access was denied. Allow the mic in your browser, or download the file and open it locally.':e&&e.name==='NotFoundError'?'no microphone was found.':'could not start the mic.');return}
   try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}
   S.level=1;S.key=null;S.score=0;$('how').classList.add('hide');begin(false);
