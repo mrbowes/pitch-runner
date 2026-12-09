@@ -83,7 +83,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.31</div>
+<p id="err"></p><div id="ver">v0.32</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
@@ -107,7 +107,7 @@ const VOICES={soprano:{lo:60,hi:84,r:'C4-C6'},mezzo:{lo:57,hi:81,r:'A3-A5'},alto
 const DIFF={easy:{max:3,n:3,sp:1.9},medium:{max:5,n:4,sp:1.7},hard:{max:7,n:6,sp:1.5}};
 const SPD=60,RX=60,GY=140,TOL=.5,FAST=2; /* FAST = speed multiplier for Fast mode: tune here */
 const S={voice:'baritone',diff:'easy',level:1,state:'menu',tRun:0,scroll:0,jy:0,cr:false,hold:0,m:null,mv:0,lastV:-9,last:0,key:null,music:'on',bloody:'off',fast:(()=>{try{return localStorage.getItem('pr.fast')==='on'?'on':'off'}catch(e){return'off'}})(),score:0,base:0,lvScore:0,retries:0,pop:null};
-let ac,an,buf;
+let ac,an,buf,OUT;
 const $=id=>document.getElementById(id);
 const fq=m=>440*2**((m-69)/12);
 const nn=m=>NAMES[((m%12)+12)%12]+(Math.floor(m/12)-1);
@@ -131,6 +131,8 @@ async function connectMic(){
 async function initAudio(){
   if(ac)return;
   ac=new(window.AudioContext||window.webkitAudioContext)();
+  try{if(navigator.audioSession)navigator.audioSession.type='play-and-record'}catch(e){}
+  OUT=ac.createGain();OUT.gain.value=2.2;{const c=ac.createDynamicsCompressor();c.threshold.value=-14;c.knee.value=10;c.ratio.value=8;c.attack.value=.003;c.release.value=.15;OUT.connect(c);c.connect(ac.destination)}
   try{await connectMic()}catch(e){ac.close();ac=null;an0=an=mg=null;MS=msrc=null;throw e}
 }
 /* iOS suspends audio and kills the mic when the app is backgrounded: bring both back */
@@ -153,7 +155,7 @@ function tone(f,d,type,v){
   if(!ac)return;const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime;
   o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(v,t+.04);
   g.gain.setValueAtTime(v,t+d-.08);g.gain.linearRampToValueAtTime(0,t+d);
-  o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);
+  o.connect(g).connect(OUT);o.start(t);o.stop(t+d+.02);
 }
 function detect(b,sr){
   let r=0;for(let i=0;i<1024;i++)r+=b[i]*b[i];if(Math.sqrt(r/1024)<Math.max(.012,.25*lvlPre*mg.gain.value))return 0;
@@ -202,7 +204,7 @@ function sched(){
 }
 function startMusic(resume){
   if(!ac||S.music!=='on'||MU.out)return;
-  MU.out=ac.createGain();MU.out.gain.value=.55;MU.out.connect(ac.destination);
+  MU.out=ac.createGain();MU.out.gain.value=.55;MU.out.connect(OUT);
   MU.next=ac.currentTime+.05;MU.i=resume?Math.ceil(MU.i/16)*16:0;sched();MU.timer=setInterval(sched,25);
 }
 function stopMusic(){
@@ -537,7 +539,7 @@ function splatSound(){
   if(!ac)return;const t=ac.currentTime;
   [0,.06,.14,.24].forEach((d,i)=>{const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();
     s.buffer=noise();f.type='lowpass';f.frequency.value=700-i*120;g.gain.setValueAtTime(.45-i*.08,t+d);g.gain.exponentialRampToValueAtTime(.001,t+d+.14);
-    s.connect(f).connect(g).connect(ac.destination);s.start(t+d)});
+    s.connect(f).connect(g).connect(OUT);s.start(t+d)});
   tone(70,.35,'sawtooth',.25);
 }
 function goreClear(){G.p=[];G.dr=[];G.on=false;G.has=false;G.dead=false;G.shake=0;G.flash=0;GX.clearRect(0,0,320,200)}
@@ -608,8 +610,8 @@ function celStart(){
   try{
     if(ac){const n=ac.currentTime;
       for(let i=0;i<70;i++){const s=ac.createBufferSource(),f=ac.createBiquadFilter(),g=ac.createGain();s.buffer=noise();f.type='bandpass';f.frequency.value=1200+rnd()*2500;f.Q.value=.6;
-        const t0=n+.15+rnd()*3.2,env=Math.sin(Math.PI*Math.min(1,(t0-n)/3.6));g.gain.setValueAtTime(.05*env+.01,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.11);s.connect(f);f.connect(g);g.connect(ac.destination);s.start(t0)}
-      for(let i=0;i<5;i++){const o=ac.createOscillator(),g=ac.createGain(),t0=n+.3+i*.35+rnd()*.2;o.type='sawtooth';o.frequency.setValueAtTime(300+rnd()*150,t0);o.frequency.exponentialRampToValueAtTime(700+rnd()*200,t0+.4);g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(.035,t0+.1);g.gain.exponentialRampToValueAtTime(.0001,t0+.5);o.connect(g);g.connect(ac.destination);o.start(t0);o.stop(t0+.55)}
+        const t0=n+.15+rnd()*3.2,env=Math.sin(Math.PI*Math.min(1,(t0-n)/3.6));g.gain.setValueAtTime(.05*env+.01,t0);g.gain.exponentialRampToValueAtTime(.001,t0+.11);s.connect(f);f.connect(g);g.connect(OUT);s.start(t0)}
+      for(let i=0;i<5;i++){const o=ac.createOscillator(),g=ac.createGain(),t0=n+.3+i*.35+rnd()*.2;o.type='sawtooth';o.frequency.setValueAtTime(300+rnd()*150,t0);o.frequency.exponentialRampToValueAtTime(700+rnd()*200,t0+.4);g.gain.setValueAtTime(.0001,t0);g.gain.linearRampToValueAtTime(.035,t0+.1);g.gain.exponentialRampToValueAtTime(.0001,t0+.5);o.connect(g);g.connect(OUT);o.start(t0);o.stop(t0+.55)}
       const r=S.lv.root+12,th=S.lv.mode==='major'?4:3;[0,th,7,12,th+12,7+12,24].forEach((k,i)=>setTimeout(()=>tone(fq(r+k),i===6?.7:.12,'square',.1),600+i*110));
     }
   }catch(e){}
