@@ -20,7 +20,7 @@ input{-webkit-user-select:text;user-select:text}
 canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
 #wrap::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,#0000 0 2px,#0003 2px 3px)}
 .ov{position:absolute;inset:0;overflow-y:auto;display:flex;flex-direction:column;align-items:center;justify-content:safe center;gap:10px;background:#050a14e6;text-align:center;padding:10px;font-size:clamp(6px,min(1.5vw,1.95vh),12px);line-height:1.5}
-.ov p{margin:0}#hw{display:flex;flex-direction:column;gap:8px;max-width:30em;text-align:left}#hw b{color:#ffd319}#hn{cursor:pointer;font-size:.8em}#hc{width:1.2em;height:1.2em;vertical-align:middle;accent-color:#00e5ff}
+.ov p{margin:0}#hw{display:flex;flex-direction:column;gap:12px;max-width:26em;text-align:center}#hw b{color:#ffd319}#hn{cursor:pointer;font-size:.8em}#hc{width:1.2em;height:1.2em;vertical-align:middle;accent-color:#00e5ff}
 h1{font-size:clamp(14px,4.2vw,38px);margin:0;color:var(--cyan);text-shadow:3px 3px 0 var(--pink)}
 #chr{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}#pv{cursor:pointer;width:72px;height:90px;image-rendering:pixelated;background:#12263a;border:3px solid var(--cyan)}.cp{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:9px}.cp input{width:34px;height:28px;padding:0;border:2px solid var(--cyan);background:none}
 #ver{position:absolute;right:10px;bottom:6px;font-size:8px;opacity:.6}
@@ -83,17 +83,14 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.34</div>
+<p id="err"></p><div id="ver">v0.35</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
 <p id="rgx"></p><div class="row"><button class="go hide" id="rgnx">Next</button><button class="go" id="rgk">Start</button><button id="rgu" class="hide">Use it</button><button id="rgc">Close</button></div></div>
 <div id="how" class="ov hide"><h1>HOW TO PLAY</h1>
-<div id="hw"><p>1. LISTEN for the <b>root note</b>. That's home base.</p>
-<p>2. SING a note <b>higher</b> to jump, or <b>lower</b> to duck.</p>
-<p>3. HOLD it steady for an eighth of a second.</p>
-<p>4. In Music mode, hear the melody, then sing it back to clear the barriers.</p>
-<p>Easy shows the note names. Sing out loud, and keep going!</p></div>
+<div id="hw"><p>Hum, sing, or yodel the notes prompted to help your runner clear the barriers.</p>
+<p><b>Sing loud, sing proud!</b></p></div>
 <label id="hn"><input type="checkbox" id="hc"> Don't show this again</label>
 <div class="row"><button class="go" id="hg">Let's go</button><button id="hb">Back</button></div></div>
 <div id="msg" class="ov hide"><h1 id="mt"></h1><p id="ms"></p><p id="mx"></p><div class="row"><button class="go" id="mb"></button><button id="ml">Leaderboard</button><button id="mm">Settings</button></div></div>
