@@ -51,7 +51,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 #tg button:not(.on){opacity:.55}
 .hop{animation:hop .25s}@keyframes hop{50%{transform:translateY(-8px) scale(1.06)}}
 #menu .pn{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:7px;max-width:100%}
-#menu #rgb{background:none;border:0;font-style:italic;opacity:.8;text-decoration:underline;padding:2px 6px;font-size:.9em}
+#vh{font-size:.8em;margin:0;opacity:.85}#menu #rgb{background:none;border:0;font-style:italic;opacity:.8;text-decoration:underline;padding:2px 6px;font-size:.9em}
 #nr{flex-wrap:nowrap;gap:10px;align-items:center}.nmc{display:flex;align-items:center}#ph{font-size:.65em;opacity:.65;text-align:center}
 .tgi{display:flex;flex-direction:column;align-items:center;gap:2px}.tgi small{font-size:.6em;opacity:.65}
 #tg{gap:8px}#tg p.mi{filter:brightness(2.2) saturate(1.6) drop-shadow(0 0 3px #3ff)}
@@ -70,6 +70,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <div id="menu" class="ov">
 <h1>VOX RUNNER</h1>
 <div class="pn">
+<p id="vh">Pick your vocal range.</p>
 <div class="row" id="vc"><button data-v="bass">Bass</button><button data-v="baritone">Baritone</button><button data-v="tenor">Tenor</button><button data-v="alto">Alto</button><button data-v="mezzo">Mezzo</button><button data-v="soprano">Soprano</button></div>
 <button id="rgb" title="What's my range?" aria-label="What's my range?">What's my range?</button>
 <div class="row" id="nr"><canvas id="pv" width="12" height="15" role="button" aria-label="Tap to randomize your character's colors" title="Tap to randomize colors"></canvas><div class="nmc"><input id="nm" maxlength="12" placeholder="Your name" aria-label="Name for the leaderboard"></div></div>
@@ -84,7 +85,7 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.36</div>
+<p id="err"></p><div id="ver">v0.37</div>
 </div>
 <div id="rg" class="ov hide"><h1 id="rgh">💩 What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
