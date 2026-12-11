@@ -84,9 +84,9 @@ input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
 <p id="bs"></p>
 <div id="act"><button class="go" id="go">Start</button><button id="lbb">Leaderboard</button></div>
 </div>
-<p id="err"></p><div id="ver">v0.38</div>
+<p id="err"></p><div id="ver">v0.39</div>
 </div>
-<div id="rg" class="ov hide"><h1 id="rgh">💩 What\'s my range?</h1><p id="rgp"></p>
+<div id="rg" class="ov hide"><h1 id="rgh">What\'s my range?</h1><p id="rgp"></p>
 <div id="rgs"><div id="rgm"><span id="rgd">💩</span></div><div id="rgq"><div id="rgn">&nbsp;</div><div id="rgb5"><span>💩</span><span>💩</span><span>💩</span><span>💩</span><span>💩</span></div></div></div>
 <p id="rgx"></p><div class="row"><button class="go hide" id="rgnx">Next</button><button class="go" id="rgk">Start</button><button id="rgu" class="hide">Use it</button><button id="rgc">Close</button></div></div>
 <div id="how" class="ov hide"><h1>HOW TO PLAY</h1>
@@ -812,7 +812,7 @@ const RSTEPS=[
  {k:'high',t:'Now your HIGHEST, squeakiest "pooo"',s:'A tiny mouse who has seen things.'}];
 const RVERD={bass:'BASS: your poos could shake the foundations.',baritone:'BARITONE: a smooth, dignified poo.',tenor:'TENOR: a heroic, heroic poo.',alto:'ALTO: a warm and velvety poo.',mezzo:'MEZZO: a poo of operatic proportions.',soprano:'SOPRANO: a poo only dogs can hear.'};
 const RREACT=['Magnificent.','A poo for the ages.','The crowd is moved.','Truly a poo.','Noted. Beautifully noted.'];
-function rgShow(){RG.armed=false;RG.sil=0;$('rgnx').classList.add('hide');const st=RSTEPS[RG.step];$('rgh').textContent='💩 What\'s my range?';$('rgp').innerHTML='<b>Step '+(RG.step+1)+' of 3</b><br>'+st.t+'<br>'+st.s;$('rgx').textContent='';RG.buf=[];RG.quiet=0;rgBar(0);$('rgn').textContent=' '}
+function rgShow(){RG.armed=false;RG.sil=0;$('rgnx').classList.add('hide');const st=RSTEPS[RG.step];$('rgh').textContent='What\'s my range?';$('rgp').innerHTML='<b>Step '+(RG.step+1)+' of 3</b><br>'+st.t+'<br>'+st.s;$('rgx').textContent='';RG.buf=[];RG.quiet=0;rgBar(0);$('rgn').textContent=' '}
 function rgBar(n){document.querySelectorAll('#rgb5 span').forEach((e,i)=>e.classList.toggle('on',i<n))}
 function rgMove(m){const pct=Math.max(0,Math.min(1,(m-36)/48))*100;$('rgd').style.bottom=pct+'%';$('rgd').classList.toggle('wob',m!=null)}
 function rgTick(){
@@ -841,7 +841,7 @@ async function rgStart(){
   try{await initAudio();if(ac.state!=='running')await tmo(ac.resume().catch(()=>{}),700)}catch(e){$('rgx').textContent='Mic error ('+(e&&e.name||'unknown')+'). Allow the mic and try again.';return}
   RG.step=0;RG.res=[];RG.done=false;RG.wait=false;$('rgu').classList.add('hide');$('rgk').textContent='Restart';rgShow();clearInterval(RG.tm);RG.tm=setInterval(rgTick,30);
 }
-$('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('hide');RG.step=0;$('rgh').textContent='💩 What\'s my range?';$('rgp').innerHTML='Let us find your voice type the scientific way.<br>You will say "POOOO" three times: normal, deep, and high.';$('rgk').textContent='Start';$('rgu').classList.add('hide');$('rgx').textContent='';rgBar(0);$('rgn').textContent=' '};
+$('rgb').onclick=()=>{$('menu').classList.add('hide');$('rg').classList.remove('hide');RG.step=0;$('rgh').textContent='What\'s my range?';$('rgp').innerHTML='Let us find your voice type the scientific way.<br>You will say "POOOO" three times: normal, deep, and high.';$('rgk').textContent='Start';$('rgu').classList.add('hide');$('rgx').textContent='';rgBar(0);$('rgn').textContent=' '};
 $('rgk').onclick=rgStart;
 $('rgc').onclick=()=>{$('rgnx').classList.add('hide');clearInterval(RG.tm);RG.tm=null;RG.done=true;$('rg').classList.add('hide');$('menu').classList.remove('hide')};
 $('rgu').onclick=()=>{const b=document.querySelector('#vc button[data-v="'+RG.pick+'"]');if(b)b.click();$('rgc').onclick()};
